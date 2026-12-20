@@ -10,7 +10,12 @@ Visual Studio / VS Code ──MIEngine──> arm-none-eabi-gdb ──GDB remote
                                                                        └──> coda-gdbserver ──TCF──> CODA on the phone
 ```
 
-**Status: phase 1.** A hello world builds natively on Windows 11 (GCC 14.2, CMake presets, a self-signed `.sisx`) and runs in EKA2L1 from one command; next: gdb + Visual Studio. Plan: `.claude/plans/roadmap-plan.md`; the build: `.claude/docs/build.md`.
+**Status: F5 in Visual Studio debugs on the phone.** A hello world builds natively on Windows 11 (GCC 14.2, CMake
+presets, a self-signed `.sisx`); F5 in Visual Studio installs it on a Nokia 808 or E7 through CODA over WLAN, starts
+it and stops at its breakpoints: step, locals, call stack, its `RDebug` lines (`tools/coda/coda_gdbserver.py`,
+`tools/ide/ide_setup.py`). It runs in EKA2L1 too; debugging there lacks single step for now. A setup guide for others
+is still to come. Plan: `.claude/plans/roadmap-plan.md`; the build: `.claude/docs/build.md`; the IDE:
+`.claude/docs/ide.md`.
 What is known and why this route: `.claude/docs/background.md`.
 
 Nokia's SDKs, phone firmware and signing keys are never part of this repository: each developer brings their own.
