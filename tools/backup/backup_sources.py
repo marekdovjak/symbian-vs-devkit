@@ -48,7 +48,7 @@ ENTRIES = [
     ("core", "file", "Toolchains/gcce4symbian/GCC-14.2.0_Readme.txt",
      SF + "GCC-14.2.0_BINUTILS-2.29.1/Readme.txt/download"),
     ("core", "file", "Toolchains/symbian-platform/symbian-source-0.3.0.tar.gz", SP + "symbian-source-0.3.0.tar.gz"),
-    ("core", "file", "Toolchains/eka2l1/EKA2L1-Windows-x86_64-continous-2024-04-10.zip",
+    ("core", "file", "Toolchains/eka2l1/EKA2L1-Windows-x86_64-continous.zip",
      GITHUB + "EKA2L1/EKA2L1/releases/download/continous/EKA2L1-Windows-x86_64.zip"),
     ("extra", "git", "Sources/oss.FCL.sftools.dev.ide.carbidecpp.bundle", SYMBIAN + "oss.FCL.sftools.dev.ide.carbidecpp.git"),
     ("extra", "git", "Sources/oss.FCL.sftools.dev.ide.carbidecppplugins.bundle",

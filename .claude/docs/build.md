@@ -39,8 +39,8 @@ private copy of that folder.
 
 ## How to build
 
-- **Visual Studio**: File, Open, Folder (the repository); pick the configure preset (Belle, GCC 14.2, Debug), Build
-  All. (Not yet checked in the IDE itself.)
+- **Visual Studio** (**verified** 2026-12-20, Visual Studio 2026): File, Open, Folder (the repository); pick the
+  configure preset "Belle, GCC 14.2, Debug", Build All.
 - **Command line** (Visual Studio's CMake and Ninja on the `PATH`, as in its Developer PowerShell):
   `cmake --preset belle-gcc14-debug`, then `cmake --build --preset belle-gcc14-debug`.
 - **Results** in `build/<preset>/templates/hello/`: `svd_hello.elf` (for the debugger; linked at 0x8000, data at
@@ -76,5 +76,4 @@ private copy of that folder.
 
 ## Not yet verified
 
-- Visual Studio's "Open Folder" with these presets (IntelliSense `linux-gcc-arm`).
 - The `.sisx` installed and run on a phone or in EKA2L1 (step 3).

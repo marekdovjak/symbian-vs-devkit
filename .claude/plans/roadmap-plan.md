@@ -10,8 +10,8 @@ _Last updated: 2026-12-20_
 - **Phase 1 step 1 — the repository**: ✅ Done. README, LICENSE (MIT), CLAUDE.md, `background.md`, this plan; the
   docs hooks (`.claude/hooks/`, taken from `su27-flanker-reborn`) and `.claude/rules/docs-index.md`.
 - **Phase 1 step 2 — a native build**: ✅ Done from the command line (2026-12-20): both presets build the hello world
-  into `.elf` (DWARF 5 in Debug), `.exe` and a self-signed `.sisx` on Windows 11; `build.md`. Still to check: Visual
-  Studio's "Open Folder" with the presets, and the `.sisx` on a phone (or in EKA2L1, step 3).
+  into `.elf` (DWARF 5 in Debug), `.exe` and a self-signed `.sisx` on Windows 11; `build.md`. Visual Studio 2026's
+  "Open Folder" builds it too (Marek, 2026-12-20). Still to check: the `.sisx` on a phone (or in EKA2L1, step 3).
 - **Backup**: the online sources are backed up (`backup.md`; first run 21 entries, 1.13 GB).
 - **Phase 1 steps 3–7**: not started.
 
