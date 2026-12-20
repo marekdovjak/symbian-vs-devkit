@@ -81,8 +81,8 @@ python -I tools/ide/ide_setup.py --phone 808=192.168.1.50:1534 --phone E7=192.16
 
 It writes `.vs\launch.vs.json` (Visual Studio) and `.vscode\launch.json` (VS Code) with a configuration per program
 and phone, "Symbian: svd_hello on the 808 (192.168.1.50:1534)". `--args "..."` (repeatable) adds configurations that
-start the program with those command-line arguments: `--args crash --args panic` shows what the debugger does when
-the hello world crashes or panics. Both files are local (your phones' addresses, your
+start the program with those command-line arguments: `--args svd_hello:crash --args svd_hello:panic` shows what the
+debugger does when the hello world crashes or panics. Both files are local (your phones' addresses, your
 paths) and not in git. Your own configurations in them are kept.
 
 ## 5. F5
@@ -110,12 +110,14 @@ Build first: it does not build by itself. The `RDebug` lines show in its Debug C
                    SOURCES src/main.cpp src/engine.cpp)
    ```
 
-   Optional: `VENDOR`, `CAPABILITIES` (user-grantable only), `STACK`. A new UID3 from the test range for each
-   program. `templates\hello\src\hello.cpp` is a starting point.
+   Optional: `VENDOR`, `CAPABILITIES` (user-grantable only), `STACK`, `LIBRARIES` (more of the SDK's libraries:
+   `ws32 libEGL libGLESv2`), `APPLICATION` (an entry in the phone's menu). A new UID3 from the test range for each
+   program. Starting points: `templates\hello` (a program without a window: debug output only) and
+   `templates\gles` (a full-screen window with OpenGL ES 2.0 through EGL, for a game).
 2. `add_subdirectory(apps/mygame)` in the repository's `CMakeLists.txt`.
 3. `python -I tools/ide/ide_setup.py --phone ...` again: the new program gets its configurations.
 
-For now a program is a console EXE (no GUI, no DLL) inside this repository.
+For now a program is an EXE (a window of its own with EGL, or none; no Avkon UI, no DLL) inside this repository.
 
 ## Without an IDE
 

@@ -24,6 +24,10 @@ running or debugging them (EKA2L1, gdb: the plan's steps 3–6), not the backup 
 - `templates/hello/`: the hello world (UID3 `0xE7DE0001`, no capabilities, `RDebug` lines from nested calls; with a
   number of seconds as its argument, `svd_hello.exe 20`, it then waits that long, a line a second; `panic` ends it with
   the panic SVD-HELLO 42, `crash` writes through a null pointer: things for a debugger to show).
+- `templates/gles/`: the OpenGL ES 2.0 template `svd_gles` (UID3 `0xE7DE0002`): a full-screen window from the window
+  server (no Avkon), EGL, a GLES 2.0 context, a turning triangle; follows the screen's turns; its frame rate every
+  5 s in the debug output; ends on Escape, the right soft key, the red key, a tap in the top-right corner, or after
+  the seconds on its command line. An entry in the phone's menu (`APPLICATION`).
 - `templates/`
 
 ## What a developer needs (never in the repository)
@@ -45,6 +49,12 @@ private copy of that folder.
   configure preset "Belle, GCC 14.2, Debug", Build All.
 - **Command line** (Visual Studio's CMake and Ninja on the `PATH`, as in its Developer PowerShell):
   `cmake --preset belle-gcc14-debug`, then `cmake --build --preset belle-gcc14-debug`.
+- **More of `symbian_add_exe`**: `LIBRARIES ws32 apgrfx libEGL libGLESv2` links more of the SDK's import libraries
+  (`epoc32/release/armv5/lib/<name>.dso`, checked at configure); `APPLICATION` writes `NAME_reg.rss` (the
+  registration: `app_file` the EXE's name, not embeddable), preprocesses it with GCC 14's
+  `arm-none-symbianelf-cpp -x c -P -nostdinc -undef` (the SDK's own `epoc32/gcc/bin/cpp.exe` crashes on Windows 11)
+  and compiles it with the SDK's `rcomp.exe -u`; the package puts it in `!:\private\10003a3f\import\apps\`, so
+  the menu lists the program (under the EXE's name: no localisable caption resource yet, no icon).
 - **Results** in `build/<preset>/templates/hello/`: `svd_hello.elf` (for the debugger; linked at 0x8000, data at
   0x400000), `svd_hello.exe` (E32 image), `svd_hello.sis`, `svd_hello.sisx` (to install), `.map`, `.pkg`.
 
@@ -80,3 +90,6 @@ private copy of that folder.
 
 - The Debug `.sisx` installs and runs on the 808 through CODA (2026-12-20, `coda.md`); in EKA2L1 too (`eka2l1.md`).
   On the E7 too (2026-12-20).
+- `svd_gles` (2026-12-20, 10 s each): the E7 (over USB) 360x640, `EGL 1.4, VideoCore III HW`, 56 frames a second;
+  the 808 (WLAN) 360x640, `VideoCore IV HW`, 61 frames a second; exit code 0. What the screen shows, the menu entry,
+  the keys and the turn: not yet checked by eye.

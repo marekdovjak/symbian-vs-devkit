@@ -5,7 +5,12 @@
 #   -> elf2e32 into the E32 image (NAME.exe) -> makesis (NAME.sis) -> signsis, self-signed (NAME.sisx)
 #
 #   symbian_add_exe(NAME <name> UID3 <0xE...> SOURCES <files...>
-#                   [CAPTION <text>] [VENDOR <text>] [CAPABILITIES <caps...>] [STACK <bytes>])
+#                   [CAPTION <text>] [VENDOR <text>] [CAPABILITIES <caps...>] [STACK <bytes>]
+#                   [LIBRARIES <SDK libraries...>] [APPLICATION])
+#
+# LIBRARIES: more of the SDK's import libraries by name (ws32, libEGL, ...: epoc32/release/armv5/lib/<name>.dso).
+# APPLICATION: the program gets a registration resource (NAME_reg.rsc, preprocessed with GCC's cpp, compiled with the
+# SDK's rcomp) and so an entry in the phone's menu.
 #
 # The self-signed developer key: SYMBIAN_KEY_DIR (cache, else environment, else C:/Symbian/keys) holds dev.key and
 # dev.cer, made once with the SDK's makekeys; never in the repository. Facts and traps: .claude/docs/build.md.
@@ -77,7 +82,7 @@ target_include_directories(symbian_base SYSTEM INTERFACE
     "${SYMBIAN_EPOC32}/include/variant")
 
 function(symbian_add_exe)
-    cmake_parse_arguments(PARSE_ARGV 0 arg "" "NAME;UID3;CAPTION;VENDOR;STACK" "SOURCES;CAPABILITIES")
+    cmake_parse_arguments(PARSE_ARGV 0 arg "APPLICATION" "NAME;UID3;CAPTION;VENDOR;STACK" "SOURCES;CAPABILITIES;LIBRARIES")
     if(NOT arg_NAME OR NOT arg_UID3 OR NOT arg_SOURCES)
         message(FATAL_ERROR "symbian_add_exe: NAME, UID3 and SOURCES are required")
     endif()
@@ -126,8 +131,50 @@ function(symbian_add_exe)
     target_link_libraries(${_name} PRIVATE
         "-Wl,--start-group" "${SYMBIAN_RELEASE}/${_variant}/usrt3_1.lib" "-Wl,--end-group"
         "${SYMBIAN_RELEASE}/lib/euser.dso" "${SYMBIAN_RELEASE}/lib/scppnwdl.dso"
-        "${SYMBIAN_RELEASE}/lib/drtaeabi.dso" "${SYMBIAN_RELEASE}/lib/dfpaeabi.dso"
-        supc++ gcc)
+        "${SYMBIAN_RELEASE}/lib/drtaeabi.dso" "${SYMBIAN_RELEASE}/lib/dfpaeabi.dso")
+    foreach(_library IN LISTS arg_LIBRARIES)
+        if(NOT EXISTS "${SYMBIAN_RELEASE}/lib/${_library}.dso")
+            message(FATAL_ERROR "symbian_add_exe(${_name}): the SDK has no library ${_library} (${SYMBIAN_RELEASE}/lib)")
+        endif()
+        target_link_libraries(${_name} PRIVATE "${SYMBIAN_RELEASE}/lib/${_library}.dso")
+    endforeach()
+    target_link_libraries(${_name} PRIVATE supc++ gcc)
+
+    # The registration resource: the menu shows the program (its caption: the EXE's name).
+    set(_pkg_registration "")
+    set(_registration_byproducts "")
+    if(arg_APPLICATION)
+        set(_rss "${_out}/${_name}_reg.rss")
+        set(_rsc "${_out}/${_name}_reg.rsc")
+        file(WRITE "${_rss}"
+"// Made by symbian_add_exe (cmake/Symbian.cmake): ${_name}'s entry in the phone's menu.
+#include <appinfo.rh>
+
+UID2 KUidAppRegistrationResourceFile
+UID3 ${arg_UID3}
+
+RESOURCE APP_REGISTRATION_INFO
+{
+    app_file = \"${_name}\";
+    embeddability = KAppNotEmbeddable;
+    newfile = KAppDoesNotSupportNewFile;
+}
+")
+        add_custom_command(OUTPUT "${_rsc}"
+            COMMAND "${SYMBIAN_GCC}/bin/arm-none-symbianelf-cpp.exe" -x c -P -nostdinc -undef -Wno-trigraphs
+                    -DLANGUAGE_sc -D_UNICODE -include "${SYMBIAN_EPOC32}/include/symbian_os.hrh"
+                    "-I${SYMBIAN_EPOC32}/include" "-I${SYMBIAN_EPOC32}/include/mw"
+                    "-I${SYMBIAN_EPOC32}/include/platform/mw" "-I${SYMBIAN_EPOC32}/include/platform"
+                    "${_rss}" -o "${_out}/${_name}_reg.rpp"
+            COMMAND "${SYMBIAN_TOOLS}/rcomp.exe" -m045,046,047 -u "-o${_rsc}" "-s${_out}/${_name}_reg.rpp"
+            DEPENDS "${_rss}"
+            COMMENT "Symbian: ${_name}_reg.rsc"
+            VERBATIM)
+        add_custom_target(${_name}_registration DEPENDS "${_rsc}")
+        add_dependencies(${_name} ${_name}_registration)
+        file(TO_NATIVE_PATH "${_rsc}" _rsc_native)
+        set(_pkg_registration "\"${_rsc_native}\" - \"!:\\private\\10003a3f\\import\\apps\\${_name}_reg.rsc\"\n")
+    endif()
 
     # The package's description: makesis reads native paths.
     file(TO_NATIVE_PATH "${_out}/${_name}.exe" _exe_native)
@@ -139,7 +186,7 @@ function(symbian_add_exe)
 :\"${arg_VENDOR}\"
 [0x20022E6D], 0, 0, 0, {\"Symbian3ProductID\"}
 \"${_exe_native}\" - \"!:\\sys\\bin\\${_name}.exe\"
-")
+${_pkg_registration}")
 
     add_custom_command(TARGET ${_name} POST_BUILD
         COMMAND "${SYMBIAN_TOOLS}/elf2e32.exe"

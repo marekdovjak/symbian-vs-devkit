@@ -5,11 +5,11 @@ program of the repository (each `symbian_add_exe(NAME ...)` in a CMakeLists.txt)
     python -I tools/ide/ide_setup.py --phone [NAME=]HOST:PORT [--phone ...] [--args "ARGUMENTS" ...]
                                      [--preset belle-gcc14-debug] [--gdb GDB.exe] [--port 2222]
 
-    for example: --phone 808=192.168.1.174:1534 --phone E7=192.168.1.90:1534 --args crash --args panic
+    for example: --phone 808=192.168.1.174:1534 --phone E7=192.168.1.90:1534 --args svd_hello:crash
                  --phone "E7 USB=COM3"   (CODA over USB: the phone's serial port in PC Suite mode)
 
-Each --args adds, next to the configuration without arguments, one that starts the program with these command-line
-arguments ("Symbian: svd_hello crash on the 808 (...)").
+Each --args [PROGRAM:]ARGUMENTS adds, next to the configuration without arguments, one that starts the program (each
+program, or only PROGRAM) with these command-line arguments ("Symbian: svd_hello crash on the 808 (...)").
 
 F5 then builds the program (Visual Studio), starts coda-gdbserver (which installs the package when it changed and
 starts the program under CODA), connects gdb to it and runs to the first breakpoint. Both files are local (the
@@ -106,7 +106,8 @@ def main(arguments):
     parser.add_argument("--phone", required=True, action="append",
                         help="CODA on a phone: [NAME=]HOST:PORT over WLAN or [NAME=]COMn over USB; may be repeated")
     parser.add_argument("--args", action="append", default=[], dest="arguments",
-                        help="command-line arguments for an extra configuration of each program; may be repeated")
+                        help="[PROGRAM:]ARGUMENTS: an extra configuration that starts the program (each, or only "
+                             "PROGRAM) with these command-line arguments; may be repeated")
     parser.add_argument("--preset", default="belle-gcc14-debug")
     parser.add_argument("--gdb", default=DEFAULT_GDB)
     parser.add_argument("--port", type=int, default=2222)
@@ -118,9 +119,12 @@ def main(arguments):
                 or not re.fullmatch(r"[A-Za-z0-9 _.\-]*", label):
             parser.error(f"--phone {value}: must be [NAME=]HOST:PORT (WLAN) or [NAME=]COMn (USB)")
         phones.append((label, address))
-    for arguments in options.arguments:
-        if not re.fullmatch(r"[A-Za-z0-9 _.\-]+", arguments):
-            parser.error(f"--args {arguments!r}: letters, digits, spaces, '_', '.' and '-' only")
+    variants = []
+    for value in options.arguments:
+        program, _, arguments = value.rpartition(":")
+        if not re.fullmatch(r"[A-Za-z0-9 _.\-]+", arguments) or not re.fullmatch(r"[A-Za-z0-9_]*", program):
+            parser.error(f"--args {value!r}: [PROGRAM:]ARGUMENTS, letters, digits, spaces, '_', '.' and '-' only")
+        variants.append((program, arguments))
     if not os.path.isfile(options.gdb):
         parser.error(f"--gdb {options.gdb}: no such file (the Arm GNU Toolchain's arm-none-eabi-gdb.exe)")
     found = programs()
@@ -131,7 +135,7 @@ def main(arguments):
         merge(path, version, [configuration(name, folder, address, label, arguments, options.preset, options.gdb,
                                             options.port, vs)
                               for name, folder in found for label, address in phones
-                              for arguments in [""] + options.arguments])
+                              for program, arguments in [("", "")] + variants if program in ("", name)])
     for name, folder in found:
         print(f"  {name} ({folder})")
     return 0

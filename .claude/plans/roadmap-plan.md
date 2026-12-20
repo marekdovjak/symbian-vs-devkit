@@ -33,6 +33,9 @@ _Last updated: 2026-12-20_
 - **VS Code's F5, a crash and a panic in Visual Studio**: ✅ (Marek, 2026-12-20, `ide.md`). **Phase 2 is done.**
 - **Where to go on**: "Phase 1, the rest" (F5 in EKA2L1 through a proxy), or the ideas under "Later, maybe" (Carbide's
   project layout, a project outside this repository, a GUI template).
+- **The OpenGL ES 2.0 template** `templates/gles` (`symbian_add_exe` with `LIBRARIES` and `APPLICATION`): ✅ runs on
+  the E7 and the 808 (2026-12-20, `build.md`); by eye (the picture, the menu, the keys, the turn) still to check. An
+  Avkon template: not yet.
 - **CODA over USB**: ✅ on the E7 (2026-12-20, `coda.md` "Over USB"); the 808 in its "Nokia Suite" mode has no
   serial port (its other modes not yet tried).
 
@@ -112,4 +115,4 @@ never inside the image).
 - **A new project outside this repository**: one command that makes a folder with its CMake files, presets and the
   IDE configurations, using this repository's toolchain, module and tools.
 
-- A GUI (Avkon) and an EGL/GLES 2.0 template.
+- An Avkon (classic UI) template; a caption and an icon in the menu (a localisable resource, `mifconv`).

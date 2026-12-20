@@ -10,3 +10,4 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(cmake/Symbian.cmake)
 
 add_subdirectory(templates/hello)
+add_subdirectory(templates/gles)

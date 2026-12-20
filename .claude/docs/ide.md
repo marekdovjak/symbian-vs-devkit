@@ -10,8 +10,9 @@ to it (`miDebuggerServerAddress`). The server: `gdbserver.md`; CODA: `coda.md`.
   (VS Code, the C/C++ extension) with one configuration per `symbian_add_exe` of the repository:
   `python -I tools/ide/ide_setup.py --phone 808=192.168.1.174:1534 --phone E7=192.168.1.90:1534 [--preset ...]
   [--gdb ...] [--port 2222] [--args crash --args panic]`: one configuration per program and phone (`Symbian:
-  svd_hello on the E7 (...)`), and with each `--args` one more that starts the program with those command-line
-  arguments (`Symbian: svd_hello crash on the E7 (...)`). A phone over USB is `--phone "E7 USB=COM3"`.
+  svd_hello on the E7 (...)`), and with each `--args [PROGRAM:]ARGUMENTS` one more that starts the program (every
+  one, or only PROGRAM) with those command-line arguments (`--args svd_hello:crash`: `Symbian: svd_hello crash on
+  the E7 (...)`). A phone over USB is `--phone "E7 USB=COM3"`.
   Configurations named `Symbian: ...` are replaced, others kept. Both files are local (the phone's address, this
   PC's paths; `.vs/` and `.vscode/` are ignored by git): each developer runs the script once, again when the phone's
   address changes or a program is added.
