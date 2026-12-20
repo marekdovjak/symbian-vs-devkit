@@ -16,6 +16,9 @@ request names an area, read that doc first. A new doc gets its line in the same 
 - `coda.md` — CODA, the debug agent on the phones: the TCF client `tools/coda/coda.py`, the phones' addresses and
   services, installing self-signed packages (ROMPatcher), CODA's stepping modes; aliases: CODA, TCF, phone, telefón,
   808, E7, install, RunControl, coda-gdbserver
+- `gdbserver.md` — the GDB remote servers of the project: the protocol's framing `tools/gdb/rsp.py`,
+  coda-gdbserver `tools/coda/coda_gdbserver.py` (gdb to CODA on the phones); aliases: gdbserver, coda-gdbserver, RSP,
+  GDB remote, qOffsets, proxy
 - `backup.md` — the backup of the online sources (repositories as git bundles, toolchains, releases) with
   `tools/backup/backup_sources.py`, its groups, manifest and restore; aliases: backup, záloha, zálohovanie, bundles,
   OneDrive

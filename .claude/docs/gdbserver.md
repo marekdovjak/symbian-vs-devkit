@@ -1,0 +1,52 @@
+# The GDB remote servers
+
+gdb (and through it Visual Studio and VS Code) reaches every debug target over the GDB Remote Serial Protocol. This
+project's own servers speak it: coda-gdbserver for the phones (phase 2), later a proxy for EKA2L1's stub (phase 1's
+rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
+
+**Status**: coda-gdbserver works on the 808 (2026-12-20, "Verified on the 808" below); unit tests in `tests/`.
+
+## Key Files
+
+- `tools/gdb/rsp.py` — the protocol's framing: `$data#cc` with its checksum, `+`/`-` acks, escapes (`}` and the byte
+  XOR 0x20 for `#$}*`), the interrupt byte 0x03, a `Parser` and a `Connection` on a TCP socket.
+- `tests/test_rsp.py`, `tests/test_coda_gdbserver.py` — unit tests without a phone (a fake target, a socket
+  pair for gdb): `python -I -m unittest discover -s tests`.
+- `tools/coda/coda_gdbserver.py` — coda-gdbserver:
+  `python -I tools/coda/coda_gdbserver.py HOST:PORT PROGRAM.exe [ARG ...] [--listen 127.0.0.1:2222] [-v]`.
+
+## coda-gdbserver
+
+- **Start**: connects to CODA, starts the program (installed already) under the debugger, waits for CODA's module
+  event of the program's own EXE (on the 808 the first stop: `CodeAddress` 0x00400000, `DataAddress` 0 for a
+  program without data, the registers not yet meaningful, PC 4), only then listens for one gdb.
+- **Symbols**: `qOffsets` answers `TextSeg=<CodeAddress>` and, when the program has data, `DataSeg=<DataAddress>`, so
+  gdb relocates the ELF's whole segments (text with rodata) itself. The ELF is linked at 0x8000 (text) and 0x400000
+  (data) by `symbian_add_exe`.
+- **Registers**: a target description (`qXfer:features:read`, `org.gnu.gdb.arm.core`: r0-r12, sp, lr, pc, cpsr,
+  numbered 0-16); CODA's big-endian values read once per stop (`Registers getm`) and sent little-endian.
+- **Packets**: `qSupported`, `qXfer:features`, `qOffsets`, `qAttached`, `qC`, `qfThreadInfo`/`qsThreadInfo`
+  (thread ids: the number after `.t` in CODA's context, `p937.t938` -> 938), `?`, `H`, `T`, `g`/`G`, `p`/`P`,
+  `m`/`M`, `Z0`/`z0` (a Thumb breakpoint, kind 2 or 3, set at its address with the lowest bit on), `c`, `s` (CODA's
+  step into, mode 2, count 1), interrupt (`RunControl suspend`), `k` (the program ended), `D` (breakpoints removed,
+  the program runs on). Not offered: `vCont`, hardware breakpoints and watchpoints (`Z1`-`Z4`), `X`, the library
+  list.
+- **Stops**: a breakpoint or step `T05`, an interrupt `T02`, a CPU exception `T0b`, a panic's stop `T06`; later DLL
+  loads are resumed silently. The end: `W<exit code>`, after a panic `X06`. RDebug lines go to gdb as `O` packets; CODA sends the last ones after the program's end, so the server waits 1.5 s
+  for them before `W` (this wait not yet tried on the phone).
+
+## Verified on the 808
+
+2026-12-20, the hello world's Debug build installed, CODA over WLAN, gdb 16.3 of the Arm GNU Toolchain 15.2:
+
+    python -I tools/coda/coda_gdbserver.py 192.168.1.174:1534 svd_hello.exe
+    arm-none-eabi-gdb build/belle-gcc14-debug/templates/hello/svd_hello.elf -ex "set remotetimeout 30" -ex "target remote localhost:2222"
+
+- gdb stops first where CODA reported the EXE's load: `0x00000004 in ?? ()` (the thread has not started).
+- Works: `break SumOfSquares` (relocated by `qOffsets` alone, at 0x4000a8), `continue`, `bt` to `E32Main`,
+  `CallThrdProcEntry`, `RunThread`; `info locals`, `info args`; `next` line by line; `step` into `SumOfSquares`
+  (CODA's stop at the callee's second instruction does not disturb gdb); `finish` with `Value returned is $1 = 385`;
+  the RDebug lines in gdb's console; `continue` to `[Inferior 1 (Remote target) exited normally]`; detach at the end
+  of a batch gdb. A session of break, step, continue to the end took about 5 s.
+- gdb warns `could not convert 'main' from the host encoding (CP1252)`: harmless (its charset), to be silenced.
+- Not yet tried: Ctrl+C (interrupt) on the phone, a panic, a CPU exception, writing registers or memory, the E7.

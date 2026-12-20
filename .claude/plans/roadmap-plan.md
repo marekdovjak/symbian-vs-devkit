@@ -20,8 +20,9 @@ _Last updated: 2026-12-20_
   the connection): `eka2l1.md` "The GDB stub". The way chosen: a proxy of our own between gdb and the stub, built on
   phase 2's RSP server ("Phase 1, the rest" below).
 - **Phase 2 — the phones through CODA**: steps 1–2 done (2026-12-20): the hello world installs, runs and stops at a
-  breakpoint on the 808 through `tools/coda/coda.py`; CODA's instruction and range steps work (`coda.md`). Next: step 3,
-  the RSP server.
+  breakpoint on the 808 through `tools/coda/coda.py`; CODA's instruction and range steps work (`coda.md`). Step 3
+  done: coda-gdbserver debugs the hello world on the 808 from gdb (break, bt, locals, next, step, finish, to the end;
+  `gdbserver.md`). Next: step 4, deploy and Visual Studio.
 
 ## Open questions for Marek
 
