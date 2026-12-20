@@ -87,7 +87,7 @@ class ServerTest(unittest.TestCase):
 
     def tearDown(self):
         self.gdb.close()
-        self.server.connection.close()
+        self.server.connection.close(linger=0.1)
 
     def received(self):
         """The packets the server sent to gdb."""

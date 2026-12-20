@@ -149,8 +149,18 @@ class Connection:
         # The ack gdb sends back is skipped by the parser; a `-` (resend) is not expected on TCP.
         self.socket.sendall(frame(data))
 
-    def close(self):
+    def close(self, linger=2.0):
+        """Closes after gdb has read what was sent: on Windows a socket closed with gdb's ack still unread resets the
+        connection, and gdb loses the last packet (the program's end). So: no more sending, then what gdb still
+        sends is read until it closes its side or `linger` s pass."""
         try:
-            self.socket.close()
+            if not self.closed:
+                self.socket.shutdown(socket.SHUT_WR)
+                self.socket.settimeout(linger)
+                while self.socket.recv(4096):
+                    pass
+        except OSError:
+            pass
         finally:
+            self.socket.close()
             self.closed = True

@@ -33,7 +33,10 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
   list.
 - **Stops**: a breakpoint or step `T05`, an interrupt `T02`, a CPU exception `T0b`, a panic's stop `T06`; later DLL
   loads are resumed silently. The end: `W<exit code>`, after a panic `X06`. RDebug lines go to gdb as `O` packets; CODA sends the last ones after the program's end, so the server waits 1.5 s
-  for them before `W` (this wait not yet tried on the phone).
+  for them before `W` (on the 808 all five lines of the hello world, `svd_hello: exit 0` the last, came this way).
+- **The end of the connection**: `rsp.Connection.close` stops sending, then reads until gdb closes its side (2 s at
+  most). Closed at once, Windows resets the connection when gdb's ack is still unread, and gdb loses the `W` packet:
+  seen once on the 808 as gdb's `warning: Exception condition detected on fd` instead of `exited normally`.
 
 ## Verified on the 808
 

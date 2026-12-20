@@ -44,5 +44,18 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(parser.take(), ("packet", "X}#"))
 
 
+class ConnectionTest(unittest.TestCase):
+    def test_close_lets_gdb_read_the_last_packet(self):
+        import socket
+        gdb, mine = socket.socketpair()
+        connection = rsp.Connection(mine)
+        connection.send("W00")
+        gdb.sendall(b"+")                       # gdb's ack, unread by the server when it closes
+        gdb.settimeout(1.0)
+        connection.close(linger=0.2)
+        self.assertEqual(gdb.recv(100), b"$W00#b7")
+        gdb.close()
+
+
 if __name__ == "__main__":
     unittest.main()
