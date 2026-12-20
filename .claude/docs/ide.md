@@ -39,4 +39,9 @@ to it (`miDebuggerServerAddress`). The server: `gdbserver.md`; CODA: `coda.md`.
   (Marek, 2026-12-20; `gdbserver.md` "Interrupting and ending").
 - **Visual Studio's F5** (Visual Studio 2026, Open Folder, Marek, 2026-12-20): works on the 808 with the generated
   `launch.vs.json`: the configuration is in Select Startup Item, F5 builds, installs, starts and stops at the
-  breakpoint. **VS Code**: not yet. The E7 from Visual Studio works too (F10 through `SumOfSquares`' loop, Marek, 2026-12-20).
+  breakpoint.
+- **VS Code's F5** (the C/C++ extension, the generated `launch.json`; Marek, 2026-12-20): stops at a breakpoint on
+  the 808, F10, Variables, the RDebug lines in the Debug Console, Continue to the end.
+- **A crash and a panic in Visual Studio** (`--args crash`, `--args panic`; Marek, 2026-12-20): the crash stops at
+  its line with its call stack, the panic in the system's code, each with the system's message in Output; Continue
+  ends the program. The E7 from Visual Studio works too (F10 through `SumOfSquares`' loop, Marek, 2026-12-20).

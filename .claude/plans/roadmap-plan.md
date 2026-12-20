@@ -30,8 +30,9 @@ _Last updated: 2026-12-20_
 - **Break All and Stop**: ✅ on the 808, through gdb/MI and in Visual Studio (2026-12-20, `gdbserver.md`
   "Interrupting and ending").
 - **Panics, CPU exceptions, writes**: ✅ through gdb on the 808 (2026-12-20, `gdbserver.md`).
-- **Where to go on**: not yet tried: VS Code's F5 (its `launch.json` is written); a panic and a crash in Visual Studio
-  itself. Then "Phase 1, the rest" (EKA2L1) or the ideas under "Later, maybe".
+- **VS Code's F5, a crash and a panic in Visual Studio**: ✅ (Marek, 2026-12-20, `ide.md`). **Phase 2 is done.**
+- **Where to go on**: "Phase 1, the rest" (F5 in EKA2L1 through a proxy), or the ideas under "Later, maybe" (Carbide's
+  project layout, a project outside this repository, a GUI template, USB).
 
 ## Open questions for Marek
 

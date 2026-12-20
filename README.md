@@ -10,7 +10,7 @@ Visual Studio / VS Code ──MIEngine──> arm-none-eabi-gdb ──GDB remote
                                                                        └──> coda-gdbserver ──TCF──> CODA on the phone
 ```
 
-**Status: F5 in Visual Studio debugs on the phone.** A hello world builds natively on Windows 11 (GCC 14.2, CMake
+**Status: F5 in Visual Studio (and VS Code) debugs on the phone.** A hello world builds natively on Windows 11 (GCC 14.2, CMake
 presets, a self-signed `.sisx`); F5 in Visual Studio installs it on a Nokia 808 or E7 through CODA over WLAN, starts
 it and stops at its breakpoints: step, locals, call stack, its `RDebug` lines (`tools/coda/coda_gdbserver.py`,
 `tools/ide/ide_setup.py`). It runs in EKA2L1 too; debugging there lacks single step for now.

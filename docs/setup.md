@@ -92,8 +92,8 @@ Stop ends the program on the phone. Break All stops the program where it is, oft
 waits (no source there, the call stack shows no callers): set a breakpoint and continue. gdb gets the program's
 `RDebug` lines as the program's output.
 
-VS Code (the C/C++ extension) uses the same configuration from `.vscode\launch.json`; build first, it does not build
-by itself. Not yet verified.
+VS Code (the C/C++ extension) uses the same configuration from `.vscode\launch.json`: Run and Debug, pick it, F5.
+Build first: it does not build by itself. The `RDebug` lines show in its Debug Console.
 
 ## 6. Your own program
 
@@ -148,5 +148,3 @@ For now a program is a console EXE (no GUI, no DLL) inside this repository.
 
 A crash (a CPU exception) stops at its line with the system's message in the Output window; continuing ends the
 program. A panic stops in the system's code with its category and reason in the Output window.
-
-Not yet tried: VS Code.
