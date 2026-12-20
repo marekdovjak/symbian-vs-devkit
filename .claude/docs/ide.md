@@ -32,4 +32,6 @@ to it (`miDebuggerServerAddress`). The server: `gdbserver.md`; CODA: `coda.md`.
   `-stack-list-variables` (`i`, `sum`, `square`, `aCount`), `-exec-next` twice, `-exec-continue` to
   `*stopped,reason="exited-normally"`; the RDebug lines come as target output (`@"svd_hello: ..."`). The install
   took 4.3 s.
-- **Visual Studio's F5**: not yet. **VS Code**: not yet.
+- **Visual Studio's F5** (Visual Studio 2026, Open Folder, Marek, 2026-12-20): works on the 808 with the generated
+  `launch.vs.json`: the configuration is in Select Startup Item, F5 builds, installs, starts and stops at the
+  breakpoint. **VS Code**: not yet.
