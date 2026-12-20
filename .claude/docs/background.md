@@ -52,6 +52,14 @@ debug agents and the IDE. Not Symbian itself on new hardware (set aside by Marek
 - **symbian-platform** (github.com/hpnkv/symbian-platform, Apache-2.0, v0.3.0 of 2026-10-08): Clang/LLD, C++20,
   CMake, its own headers, import libraries, E32 conversion, SIS packaging and signing, and an EKA2L1 build. Hosts only
   Linux and macOS (releases have no Windows asset): on Windows 11 through WSL. Proven by `su27-flanker-reborn`.
+- **The SDK on Windows 11** (decided 2026-12-20): not the Nokia Belle SDK 1.0's installer (InstallShield, wants
+  Perl), but the Qt SDK 1.2.1's Belle target `Belle_SDK_for_QtSDK_v1.2.1_SymbianSR1Qt474.7z` (80 MB, from Marek's own
+  archive of Symbian dev tools), a plain `epoc32` tree unpacked with 7-Zip into `C:\Symbian\SymbianSR1Qt474` (673 MB;
+  a path without spaces). It has the headers (`gcce/gcce.h`, `egl/`, `gles2/`), the ARMv5 import libraries
+  (`euser.dso`, `libc.dso`, `libEGL.dso`, `libGLESv2.dso`), the startup libraries (`eexe.lib`, `usrt*.lib` in
+  `udeb`/`urel`) and the tools. **Verified** 2026-12-20: `elf2e32.exe` (V2.4), `makesis.exe` (5.3.0.0) and
+  `signsis.exe` start natively on Windows 11. The same archive has CODA 1.0.6, App TRK packages, the Belle FP2
+  plugin, Carbide.c++ 2.7 and 3.2 installers and CodeSourcery's GCC 4.6 for `arm-none-symbianelf` (mingw32).
 - **The official toolchain** (GCCE 4.4, Perl 5.6.1, Carbide.c++) stops at C++03 and is what the Windows 7 VM is for.
 
 ## EKA2L1 and its GDB stub

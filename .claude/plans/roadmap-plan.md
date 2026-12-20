@@ -9,12 +9,11 @@ _Last updated: 2026-12-20_
 
 - **Phase 1 step 1 — the repository**: ✅ Done. README, LICENSE (MIT), CLAUDE.md, `background.md`, this plan; the
   docs hooks (`.claude/hooks/`, taken from `su27-flanker-reborn`) and `.claude/rules/docs-index.md`.
-- **Phase 1 steps 2–7**: not started.
+- **Phase 1 step 2**: the SDK is on the PC (`background.md` "The SDK on Windows 11"); the build not started.
+- **Phase 1 steps 3–7**: not started.
 
 ## Open questions for Marek
 
-- **Which SDK files on Windows 11**: copy the Belle SDK 1.0's `epoc32` tree out of the Windows 7 VM to a folder on the
-  PC (outside the repository), or install the SDK on Windows 11 itself? The plan assumes the copy (no Perl needed).
 - **The second toolchain**: support symbian-platform (through WSL) next to GCC 14.2, or GCC 14.2 alone?
 - **The template application**: a console EXE with `RDebug` first (step 2); a GUI/GLES template later?
 
@@ -28,7 +27,10 @@ breakpoint in its source in EKA2L1 running the E7's firmware; step, see locals a
 - **Goal**: GCC 14.2 (GCCE4Symbian, Win32) with the Belle SDK's headers, libraries and tools builds a hello world
   into a self-signed `.sisx` and an `.elf` with DWARF, on Windows 11 itself.
 - **Work**:
-  - The toolchain and SDK found through variables (`SYMBIAN_GCC`, `SYMBIAN_SDK`), never in the repository.
+  - The toolchain and SDK found through variables (`SYMBIAN_GCC`, `SYMBIAN_SDK`), never in the repository. The SDK:
+    the Qt SDK's Belle target unpacked into `C:\Symbian\SymbianSR1Qt474` (decided 2026-12-20, `background.md`).
+  - GCC 14.2 for Win32 (GCCE4Symbian `gcc-14.2.0_win32.zip`): find the copy the Windows 7 VM used (its shared
+    folder `Z:\gcce4symbian`) or download it again.
   - The SDK header fixes as `su27-flanker-reborn`'s `fix-gcce4symbian-headers.ps1` does them (into a copy, the SDK
     never written).
   - CMake: a toolchain file (`cmake/symbian-gcce.cmake`), `CMakePresets.json` (debug: `-g -O0`, DWARF 4 or 5),
@@ -37,8 +39,9 @@ breakpoint in its source in EKA2L1 running the E7's firmware; step, see locals a
     to step through), a local variable or two.
 - **Check**: Visual Studio "Open Folder" builds the preset; `arm-none-symbianelf-readelf --debug-dump=info` shows the
   DWARF; the `.sisx` installs on the E7.
-- **Risk**: the SDK's Win32 tools on Windows 11 (`elf2e32`, `makesis`, `signsis`); else symbian-platform's
-  equivalents through WSL as the fallback.
+- **Risk**: the SDK's Win32 tools start on Windows 11, but they have not converted or packaged anything yet; else
+  symbian-platform's equivalents through WSL as the fallback. The Qt SDK's Belle target may differ from the Nokia
+  Belle SDK 1.0 that `su27-flanker-reborn` proved GCC 14.2 with (the header fixes may need adjusting).
 
 ### Step 3 — EKA2L1 natively on Windows 11
 
