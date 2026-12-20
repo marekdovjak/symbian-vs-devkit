@@ -42,6 +42,12 @@ Toolchain's `arm-none-eabi-gdb.exe` (gdb 16) does. Its `arm-none-eabi-gdb-py.exe
 - A self-signed program may use only user-grantable capabilities and a UID3 of the test range
   `0xE0000000`-`0xEFFFFFFF`. The build marks every program debuggable (the 808's CODA refuses others).
 
+- **Over USB instead of WLAN** (verified with the E7): connect the cable in **PC Suite** mode and set CODA's
+  connection to USB. With Nokia's USB drivers Windows shows a port "Nokia E7-00 USB Serial Port (COM3)" (Device
+  Manager, Ports): use `COM3` wherever this guide has the address. A phone that offers only "Nokia Suite" as one MTP
+  device (the 808 so far) has no such port. A virtual machine with a USB filter for Nokia takes the phone away from
+  Windows.
+
 Check the connection from the repository's folder:
 
 ```powershell
@@ -70,7 +76,7 @@ The results are in `build\belle-gcc14-debug\templates\hello\`: `svd_hello.elf` (
 Once, and again when a phone's address changes or a program is added:
 
 ```powershell
-python -I tools/ide/ide_setup.py --phone 808=192.168.1.50:1534 --phone E7=192.168.1.51:1534
+python -I tools/ide/ide_setup.py --phone 808=192.168.1.50:1534 --phone E7=192.168.1.51:1534 --phone "E7 USB=COM3"
 ```
 
 It writes `.vs\launch.vs.json` (Visual Studio) and `.vscode\launch.json` (VS Code) with a configuration per program

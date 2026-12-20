@@ -7,6 +7,7 @@ CODA speaks TCF: each message is fields separated by NUL and ends with the bytes
 client answers with its own Hello. Facts: .claude/docs/coda.md. Taken from su27-flanker-reborn (MIT, same author).
 
     python coda.py HOST:PORT hello                                 the phone's services
+    (HOST:PORT: CODA over WLAN; COMn instead: CODA over USB, the phone's serial port in PC Suite mode)
     python coda.py HOST:PORT put LOCAL PHONE_PATH [--skip-same-size]
                                                                    copy a file to the phone (its folders made); with
                                                                    the option not when one of its size is there
@@ -35,6 +36,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from symbols import Symbols  # noqa: E402
+from serial_link import SerialLink, is_serial  # noqa: E402
 
 END = b"\x03\x01"
 
@@ -45,8 +47,13 @@ class CodaError(Exception):
 
 class Coda:
     def __init__(self, address, timeout=20.0, verbose=False):
-        host, port = address.rsplit(":", 1)
-        self.socket = socket.create_connection((host, int(port)), timeout=timeout)
+        self.serial = is_serial(address)
+        if self.serial:
+            # Over USB the link itself pings the phone and says Hello (serial_link.py).
+            self.socket = SerialLink(address, timeout)
+        else:
+            host, port = address.rsplit(":", 1)
+            self.socket = socket.create_connection((host, int(port)), timeout=timeout)
         self.socket.settimeout(timeout)
         self.timeout = timeout
         self.buffer = b""
@@ -54,9 +61,15 @@ class Coda:
         self.events = []
         self.verbose = verbose
         self.services = []
-        hello = self.wait_event(lambda service, name, values: service == "Locator" and name == "Hello")
-        self.services = hello[2][0] if hello[2] else []
-        self.send(b"E\x00Locator\x00Hello\x00" + json.dumps(["Locator"]).encode() + b"\x00")
+        try:
+            hello = self.wait_event(lambda service, name, values: service == "Locator" and name == "Hello",
+                                    5.0 if self.serial else None)
+            self.services = hello[2][0] if hello[2] else []
+        except CodaError:
+            if not self.serial:
+                raise
+        if not self.serial:
+            self.send(b"E\x00Locator\x00Hello\x00" + json.dumps(["Locator"]).encode() + b"\x00")
 
     def close(self):
         self.socket.close()

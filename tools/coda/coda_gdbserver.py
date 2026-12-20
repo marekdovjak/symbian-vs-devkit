@@ -174,9 +174,6 @@ class Target:
     def has_pending(self):
         return bool(self.coda.events) or C.END in self.coda.buffer
 
-    def fileno(self):
-        return self.coda.socket.fileno()
-
     def next_event(self, wait):
         """The next event of this program, translated: ("suspended", {thread, pc, reason, info}), ("log", text),
         ("os_exit", {kind, category, reason}), ("exited", code), ("other", None); None when none came in `wait` s."""
@@ -547,18 +544,14 @@ class Server:
     def wait(self):
         """Follows the running program until it stops or ends; returns the stop reply."""
         while True:
-            if not self.target.has_pending() and not self.connection.has_buffered():
-                ready, _, _ = select.select([self.target, self.connection], [], [], 1.0)
-                if not ready:
-                    continue
             if self.connection.has_buffered() or self.readable(self.connection):
                 item = self.connection.receive(0.01)
                 if item is not None and item[0] == "interrupt" and not self.interrupting:
                     self.interrupting = True
                     self.target.suspend()
-            if not (self.target.has_pending() or self.readable(self.target)):
-                continue
-            event = self.target.next_event(0)
+            # CODA's link is waited on by itself, a short while (a serial port cannot be selected with gdb's
+            # socket); gdb's interrupt is looked for in between.
+            event = self.target.next_event(0 if self.target.has_pending() else 0.1)
             if event is None:
                 continue
             kind, data = event

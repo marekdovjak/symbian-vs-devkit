@@ -6,6 +6,7 @@ program of the repository (each `symbian_add_exe(NAME ...)` in a CMakeLists.txt)
                                      [--preset belle-gcc14-debug] [--gdb GDB.exe] [--port 2222]
 
     for example: --phone 808=192.168.1.174:1534 --phone E7=192.168.1.90:1534 --args crash --args panic
+                 --phone "E7 USB=COM3"   (CODA over USB: the phone's serial port in PC Suite mode)
 
 Each --args adds, next to the configuration without arguments, one that starts the program with these command-line
 arguments ("Symbian: svd_hello crash on the 808 (...)").
@@ -103,7 +104,7 @@ def merge(path, version, entries):
 def main(arguments):
     parser = argparse.ArgumentParser(description="Debug configurations for Visual Studio and VS Code.")
     parser.add_argument("--phone", required=True, action="append",
-                        help="CODA's address on a phone, [NAME=]HOST:PORT; may be given for each phone")
+                        help="CODA on a phone: [NAME=]HOST:PORT over WLAN or [NAME=]COMn over USB; may be repeated")
     parser.add_argument("--args", action="append", default=[], dest="arguments",
                         help="command-line arguments for an extra configuration of each program; may be repeated")
     parser.add_argument("--preset", default="belle-gcc14-debug")
@@ -113,8 +114,9 @@ def main(arguments):
     phones = []
     for value in options.phone:
         label, _, address = value.rpartition("=")
-        if not re.fullmatch(r"[A-Za-z0-9.\-]+:\d+", address) or not re.fullmatch(r"[A-Za-z0-9 _.\-]*", label):
-            parser.error(f"--phone {value}: must be [NAME=]HOST:PORT")
+        if not (re.fullmatch(r"[A-Za-z0-9.\-]+:\d+", address) or re.fullmatch(r"(?i)COM\d+", address)) \
+                or not re.fullmatch(r"[A-Za-z0-9 _.\-]*", label):
+            parser.error(f"--phone {value}: must be [NAME=]HOST:PORT (WLAN) or [NAME=]COMn (USB)")
         phones.append((label, address))
     for arguments in options.arguments:
         if not re.fullmatch(r"[A-Za-z0-9 _.\-]+", arguments):

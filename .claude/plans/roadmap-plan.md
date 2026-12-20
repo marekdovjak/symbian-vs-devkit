@@ -32,7 +32,9 @@ _Last updated: 2026-12-20_
 - **Panics, CPU exceptions, writes**: ✅ through gdb on the 808 (2026-12-20, `gdbserver.md`).
 - **VS Code's F5, a crash and a panic in Visual Studio**: ✅ (Marek, 2026-12-20, `ide.md`). **Phase 2 is done.**
 - **Where to go on**: "Phase 1, the rest" (F5 in EKA2L1 through a proxy), or the ideas under "Later, maybe" (Carbide's
-  project layout, a project outside this repository, a GUI template, USB).
+  project layout, a project outside this repository, a GUI template).
+- **CODA over USB**: ✅ on the E7 (2026-12-20, `coda.md` "Over USB"); the 808 in its "Nokia Suite" mode has no
+  serial port (its other modes not yet tried).
 
 ## Open questions for Marek
 
@@ -110,5 +112,4 @@ never inside the image).
 - **A new project outside this repository**: one command that makes a folder with its CMake files, presets and the
   IDE configurations, using this repository's toolchain, module and tools.
 
-- USB instead of WLAN for CODA (the Nokia serial driver on Windows 11).
 - A GUI (Avkon) and an EGL/GLES 2.0 template.

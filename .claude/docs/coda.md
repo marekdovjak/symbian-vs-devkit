@@ -9,6 +9,9 @@ Windows 11 with a small client of its own and, in phase 2, a GDB remote server o
 - `tools/coda/coda.py` — the console client (taken from `su27-flanker-reborn`, MIT, same author): `hello`, `put`,
   `get`, `size`, `remove`, `install`, `run`, `debug`, `call` (one raw command); `-h` lists them, `-v` shows every
   message.
+- `tools/coda/serial_link.py` — CODA over USB: the phone's serial port opened through the Windows API (no
+  pyserial), with the socket methods `coda.py` uses; `coda.py` and coda-gdbserver take `COMn` where they take
+  `HOST:PORT`. `tests/test_serial_link.py` tests its framing.
 - `tools/coda/symbols.py` — function names for code addresses from the build's ELF (symbol table, no DWARF), used by
   `coda.py debug` for stack traces.
 
@@ -22,6 +25,25 @@ Windows 11 with a small client of its own and, in phase 2, a GDB remote server o
   ROMPatcher applies it again, and `install` fails with "Certificate is invalid or expired, or the phone's clock may
   be different ...". The 808's CODA debugs only executables with the DEBUGGABLE flag (`elf2e32 --debuggable`, set by
   `symbian_add_exe`).
+
+## Over USB
+
+- **The port**: a phone in PC Suite mode gives Windows, with Nokia's USB drivers (on Marek's PC: the `NMWCD`
+  devices), a serial port "Nokia E7-00 USB Serial Port (COM3)" (the `IF_JAVACOMM` interface). In "Media transfer"
+  mode (MTP, the 808 as `USB\VID_0421&PID_05D1`) there is none. CODA's own connection must be set to USB.
+- **The framing** (Qt Creator 2.4.1's `codadevice.cpp`, LGPL, reference only): each TCF message (without the 03 01
+  that ends it over TCP) in a frame `01 92 <length, 2 bytes big-endian> <message>`; protocols 0x90-0x95 other than
+  0x92 are not CODA's. A message of 1022 bytes or more goes in frames of 1 KB whose payload starts `FE n` (the first)
+  or `00 n` (the others), n the number of frames still to come. The client starts with a ping (`FC 1F`), the phone
+  answers with a pong (`FC F1` and its version), then the client says Locator Hello.
+- **Verified** (2026-12-20, the E7 in PC Suite mode, CODA set to USB, COM3): `coda.py COM3 hello` (the services
+  without ZeroCopy), the hello world installed through coda-gdbserver in 7.3 s (the file copy in chunked messages
+  works), then the whole gdb stepping session as over WLAN, to `exited normally`, 16 s in all.
+- **The 808 in "Nokia Suite" mode** stays one MTP-only device (`USB\VID_0421&PID_05D1`, class 06, `wpdmtp`): no
+  serial port, so no CODA over USB on it yet; its other modes not yet tried. A running VirtualBox VM did not hold it
+  (`VBoxManage list usbhost`: Busy, the host's), but a VM with a USB filter for Nokia would.
+- **Waiting**: a serial port cannot be selected together with gdb's socket on Windows, so coda-gdbserver waits on
+  CODA by itself, 0.1 s at a time, and looks for gdb's interrupt in between (over WLAN too).
 
 ## Running and stepping on the 808
 
