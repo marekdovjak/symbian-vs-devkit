@@ -74,6 +74,7 @@ private copy of that folder.
 - `readelf` warns about the debug sections of the SDK's libraries (`.debug_info$$$...`): they come from RVCT-built
   objects and gdb ignores them.
 
-## Not yet verified
+## On a phone
 
-- The `.sisx` installed and run on a phone (it runs in EKA2L1: `eka2l1.md`).
+- The Debug `.sisx` installs and runs on the 808 through CODA (2026-12-20, `coda.md`); in EKA2L1 too (`eka2l1.md`).
+  Not yet tried on the E7.

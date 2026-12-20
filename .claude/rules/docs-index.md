@@ -13,6 +13,9 @@ request names an area, read that doc first. A new doc gets its line in the same 
 - `eka2l1.md` — EKA2L1 on Windows 11: the emulator's folder, installing a phone's firmware, its command line, running
   a package with `tools/eka2l1/eka2l1_run.py`, the traps (drive E:, `--device`, the log filter); aliases: EKA2L1,
   emulator, emulátor, firmware, firmvér, E7, 808, devices, run
+- `coda.md` — CODA, the debug agent on the phones: the TCF client `tools/coda/coda.py`, the phones' addresses and
+  services, installing self-signed packages (ROMPatcher), CODA's stepping modes; aliases: CODA, TCF, phone, telefón,
+  808, E7, install, RunControl, coda-gdbserver
 - `backup.md` — the backup of the online sources (repositories as git bundles, toolchains, releases) with
   `tools/backup/backup_sources.py`, its groups, manifest and restore; aliases: backup, záloha, zálohovanie, bundles,
   OneDrive

@@ -19,7 +19,9 @@ _Last updated: 2026-12-20_
   Breakpoints, the call stack and locals work in gdb 16 against EKA2L1's stub; single step does not (the stub drops
   the connection): `eka2l1.md` "The GDB stub". The way chosen: a proxy of our own between gdb and the stub, built on
   phase 2's RSP server ("Phase 1, the rest" below).
-- **Phase 2 — the phones through CODA**: started (2026-12-20).
+- **Phase 2 — the phones through CODA**: steps 1–2 done (2026-12-20): the hello world installs, runs and stops at a
+  breakpoint on the 808 through `tools/coda/coda.py`; CODA's instruction and range steps work (`coda.md`). Next: step 3,
+  the RSP server.
 
 ## Open questions for Marek
 
