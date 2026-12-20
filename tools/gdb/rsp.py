@@ -134,6 +134,8 @@ class Connection:
                 data = self.socket.recv(65536)
             except socket.timeout:
                 return None
+            except (ConnectionResetError, ConnectionAbortedError):
+                data = b""      # gdb ended without closing (killed): the same as a close
             if not data:
                 self.closed = True
                 raise EOFError("gdb closed the connection")
@@ -147,7 +149,11 @@ class Connection:
             text = data if isinstance(data, str) else data.decode("latin-1")
             self.log(f"-> {text[:200]}")
         # The ack gdb sends back is skipped by the parser; a `-` (resend) is not expected on TCP.
-        self.socket.sendall(frame(data))
+        try:
+            self.socket.sendall(frame(data))
+        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+            self.closed = True
+            raise EOFError("gdb closed the connection")
 
     def close(self, linger=2.0):
         """Closes after gdb has read what was sent: on Windows a socket closed with gdb's ack still unread resets the

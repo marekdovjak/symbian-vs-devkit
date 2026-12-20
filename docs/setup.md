@@ -85,10 +85,10 @@ paths) and not in git. Your own configurations in them are kept.
    its last install on that phone (4 to 8 seconds), starts the program under CODA and waits for gdb; gdb connects and
    the program runs to your breakpoint.
 
-Then: F10, F11, Shift+F11, Locals, Watch, Call Stack, Continue. The session ends when the program ends. gdb gets
-the program's `RDebug` lines as the program's output (in Visual Studio: not yet checked where they show). Not yet
-checked either: whether Stop also ends the program on the phone; if CODA then refuses the next start, restart
-CODA.
+Then: F10, F11, Shift+F11, Locals, Watch, Call Stack, Continue, Break All. The session ends when the program ends;
+Stop ends the program on the phone. Break All stops the program where it is, often in the system's code while it
+waits (no source there, the call stack shows no callers): set a breakpoint and continue. gdb gets the program's
+`RDebug` lines as the program's output.
 
 VS Code (the C/C++ extension) uses the same configuration from `.vscode\launch.json`; build first, it does not build
 by itself. Not yet verified.
@@ -141,4 +141,7 @@ For now a program is a console EXE (no GUI, no DLL) inside this repository.
 - **gdb stops first at `0x00000004 in ?? ()`**: that is where CODA reports the program's load, before its first
   instruction; continue.
 
-Not yet tried: interrupting a running program (Break All), a panic or a crash under the debugger, VS Code.
+- **The server was ended by force** (its window closed, killed): the program on the phone is not ended; it runs on,
+  or stays stopped if it was at a breakpoint. End it on the phone or restart CODA.
+
+Not yet tried: a panic or a crash under the debugger, VS Code.

@@ -222,6 +222,15 @@ class ServerTest(unittest.TestCase):
         self.target.fileno = self.gdb.fileno     # something to wait on until the interrupt arrives
         self.assertTrue(self.server.handle("c").startswith("T02"))
 
+    def test_serve_ends_when_gdb_goes(self):
+        self.gdb.sendall(rsp.frame("c"))
+        self.target.has_pending = lambda: False
+        self.target.fileno = self.server.connection.fileno
+        self.gdb.close()
+        self.server.serve()
+        self.assertIn("gdb closed the connection", self.lines)
+        self.assertFalse(self.server.finished)     # main() then ends the program
+
     def test_kill_and_detach(self):
         self.assertIsNone(self.server.handle("k"))
         self.assertEqual(self.target.calls[-1], ("terminate",))

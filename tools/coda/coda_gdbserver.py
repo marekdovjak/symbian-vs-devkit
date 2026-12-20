@@ -384,17 +384,17 @@ class Server:
 
     # The session.
     def serve(self):
-        while not self.finished:
-            try:
+        """Answers gdb until the session ends; gdb gone without a kill or detach leaves the program to main()'s kill."""
+        try:
+            while not self.finished:
                 item = self.connection.receive(None)
-            except EOFError:
-                self.out("gdb closed the connection")
-                return
-            if item is None or item[0] == "interrupt":
-                continue
-            reply = self.handle(item[1])
-            if reply is not None:
-                self.connection.send(reply)
+                if item is None or item[0] == "interrupt":
+                    continue
+                reply = self.handle(item[1])
+                if reply is not None:
+                    self.connection.send(reply)
+        except EOFError:
+            self.out("gdb closed the connection")
 
     def handle(self, packet):
         """The reply to one packet, or None when the packet has none (k) or the reply came already (c, s)."""

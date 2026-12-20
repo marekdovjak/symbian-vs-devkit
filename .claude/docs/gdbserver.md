@@ -78,4 +78,24 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
 - gdb warns `could not convert 'main' from the host encoding (CP1252)`: harmless (its charset), to be silenced.
 - **The E7** (192.168.1.90:1534, the same day): the same session works the same way (install 8.0 s, break, `bt`,
   `next`, locals, `finish` with 385, the RDebug lines, `exited normally`).
-- Not yet tried: Ctrl+C (interrupt) on the phone, a panic, a CPU exception, writing registers or memory.
+- Not yet tried: a panic, a CPU exception, writing registers or memory.
+
+## Interrupting and ending (the 808, 2026-12-20)
+
+With the hello world waiting (`svd_hello.exe 120`: a line a second, `User::After` between), gdb/MI as MIEngine
+drives it:
+
+- **Break All** (`-exec-interrupt`): needs gdb's MI in async mode (`-gdb-set mi-async on`; without it gdb reads no
+  command while the program runs and the interrupt comes after the program's end). Then gdb sends 0x03, the server
+  suspends the process (`RunControl suspend`), the stop is `T02` (`signal-received`, SIGINT) in the system's code
+  where the thread waits (0x804bf40c, `??`: gdb cannot unwind the ROM's frames, so the call stack shows no caller of
+  the program's own). `-exec-continue` runs on; a second interrupt works the same way.
+- **Stop** (`kill`): gdb sends `vKill` (answered empty, not offered), then `k`; the server ends the program
+  (`Processes terminate`), it is gone from CODA's `Processes getChildren`.
+- **gdb gone** (killed while the program runs): the server takes the reset connection as gdb's end, ends the
+  program and exits with 0.
+- **The server gone** (killed): the program is not ended; it runs on by itself (CODA no longer debugs it) and ends
+  when it ends. A program stopped at a breakpoint at that moment would stay stopped: end it on the phone or restart
+  CODA. Visual Studio's Stop sends gdb's kill first, so this should not happen from the IDE.
+- CODA's `ProgramOutputConsoleLogger` passes every program's RDebug lines, not only the debugged one's: a leftover
+  program's lines show in the session too.
