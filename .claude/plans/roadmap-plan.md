@@ -24,7 +24,7 @@ _Last updated: 2026-12-20_
   done: coda-gdbserver debugs the hello world on the 808 from gdb (break, bt, locals, next, step, finish, to the end;
   `gdbserver.md`). Step 4: the install before the session and the IDE configurations (`tools/ide/ide_setup.py`,
   `ide.md`) done: **F5 in Visual Studio debugs the hello world on the 808** (Marek, 2026-12-20). The E7 works from
-  gdb too. Still to try: VS Code, the E7 from Visual Studio. Next: step 5, the docs (`docs/setup.md`, README).
+  gdb too. Visual Studio on the E7 too. Still to try: VS Code. Next: step 5, the docs (`docs/setup.md`, README).
 
 ## Open questions for Marek
 

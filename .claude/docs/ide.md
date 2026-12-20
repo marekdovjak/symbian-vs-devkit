@@ -35,4 +35,4 @@ to it (`miDebuggerServerAddress`). The server: `gdbserver.md`; CODA: `coda.md`.
   took 4.3 s.
 - **Visual Studio's F5** (Visual Studio 2026, Open Folder, Marek, 2026-12-20): works on the 808 with the generated
   `launch.vs.json`: the configuration is in Select Startup Item, F5 builds, installs, starts and stops at the
-  breakpoint. **VS Code**: not yet. The E7 from Visual Studio: not yet (from gdb it works, `gdbserver.md`).
+  breakpoint. **VS Code**: not yet. The E7 from Visual Studio works too (F10 through `SumOfSquares`' loop, Marek, 2026-12-20).

@@ -60,6 +60,7 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
 - **Verified** (both phones, the same gdb session, identical output): `next` over line 17 twelve times (four times
   through the `blx`), `next` out of `SumOfSquares` (`POP {pc}`), `step`/`next` over `Expected`, `RDebug::Printf`
   (the import stub, back by lr) and `Check`, `finish`, from `RunL` back into `E32Main`, to `exited normally`.
+  Visual Studio's F10 through the same loop on the E7 works too (Marek, 2026-12-20).
 
 ## Verified on the 808
 
