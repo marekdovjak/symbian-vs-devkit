@@ -348,6 +348,7 @@ class Server:
         self.stop_reply = None
         self.logs = []               # RDebug lines met while the program was stopped
         self.panic = None
+        self.fault = False           # the last stop was a CPU exception: running on would only repeat it
         self.interrupting = False
         self.finished = False
 
@@ -479,9 +480,10 @@ class Server:
             else:
                 self.target.remove_breakpoint(int(address, 16), int(kind, 16))
             return "OK"
-        if command == "c" and len(packet) == 1:
+        if command in ("c", "C") and (len(packet) == 1 or command == "C"):
+            # C<signal>: continue with a signal; Symbian has none to deliver, so the same as c.
             return self.run(step=False)
-        if command == "s" and len(packet) == 1:
+        if command in ("s", "S") and (len(packet) == 1 or command == "S"):
             return self.run(step=True)
         if command == "k":
             self.kill()
@@ -498,6 +500,14 @@ class Server:
     # Running.
     def run(self, step):
         thread = self.thread
+        if self.fault and not step:
+            # Resuming after a CPU exception runs the faulting instruction again; without a debugger the system
+            # would end the thread. So the program is ended, as killed by the signal.
+            for line in self.logs + ["the program is ended after its CPU exception"]:
+                self.console(line)
+            self.logs = []
+            self.kill()
+            return f"X{SIGSEGV:02x}"
         points = self.step_points(thread) if step else None
         self.registers = {}
         temporary = []
@@ -560,12 +570,15 @@ class Server:
                     self.target.resume(data["thread"])
                     continue
                 signal = SIGTRAP
+                self.fault = False
                 if reason == "Exception":
                     signal = SIGSEGV
-                    self.out(f"exception in {data['thread']}: {data['info'].get('message', '')}")
+                    self.fault = True
+                    # In gdb's console (Visual Studio's Output) too: what the system says about it.
+                    self.console(f"CPU exception: {data['info'].get('message', '')}")
                 elif reason == "Error":
                     signal = SIGABRT
-                    self.out(f"error in {data['thread']}: {data['info'].get('message', '')}")
+                    self.console(f"panic: {data['info'].get('message', '')}")
                 elif self.interrupting and reason not in ("Breakpoint", "Step"):
                     signal = SIGINT
                 self.interrupting = False

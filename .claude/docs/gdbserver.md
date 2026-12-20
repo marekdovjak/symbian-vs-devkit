@@ -78,7 +78,24 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
 - gdb warns `could not convert 'main' from the host encoding (CP1252)`: harmless (its charset), to be silenced.
 - **The E7** (192.168.1.90:1534, the same day): the same session works the same way (install 8.0 s, break, `bt`,
   `next`, locals, `finish` with 385, the RDebug lines, `exited normally`).
-- Not yet tried: a panic, a CPU exception, writing registers or memory.
+
+## Panics, CPU exceptions, writes (the 808, 2026-12-20)
+
+With the hello world's `panic` and `crash` arguments (`User::Panic(_L("SVD-HELLO"), 42)`; a write through a null
+pointer):
+
+- **A CPU exception**: CODA stops the thread with the reason `Exception` (`A data abort exception has occurred
+  accessing 0x0.`): `T0b`, SIGSEGV, at the faulting line with the whole call stack (`Fail` at `*nowhere = 42;` <-
+  `RunL` <- `E32Main`). The message goes to gdb's console as well (`CPU exception: ...`). Continuing would run the
+  faulting instruction again, so the server ends the program and answers `X0b` (gdb: "Program terminated with signal
+  SIGSEGV"), as the system would have ended the thread.
+- **A panic**: CODA stops the thread with the reason `Error` (`Thread 0x4af has panicked. Category: SVD-HELLO;
+  Reason: 42`), in the system's code that raises it (no call stack of the program's own): `T06`, SIGABRT, the message
+  in gdb's console (`panic: ...`). Continuing lets the system end it: `X06`.
+- **Continuing with a signal**: gdb continues after a signal with `C<signal>` (and steps with `S<signal>`); the
+  server takes them as `c` and `s` (Symbian has no signal to deliver). Unanswered, gdb had stayed "running" and took
+  no more commands.
+- **Writes**: `set var i = 9` (`M`) and `set $r0 = 0x1234` (`P`), read back from the phone as written.
 
 ## Interrupting and ending (the 808, 2026-12-20)
 

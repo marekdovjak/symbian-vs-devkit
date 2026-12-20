@@ -212,6 +212,25 @@ class ServerTest(unittest.TestCase):
         self.target.events = [("suspended", {"thread": THREAD, "pc": 0, "reason": "Exception",
                                              "info": {"message": "Data abort"}})]
         self.assertTrue(self.server.handle("c").startswith("T0b"))
+        self.assertIn("O" + "CPU exception: Data abort\n".encode().hex(), self.received())
+        # Continuing (gdb sends the signal back) ends the program: the instruction would only fault again.
+        self.assertEqual(self.server.handle("C0b"), "X0b")
+        self.assertIn(("terminate",), self.target.calls)
+        self.assertTrue(self.server.finished)
+
+    def test_panic_stop_then_continue(self):
+        self.target.events = [("suspended", {"thread": THREAD, "pc": 0, "reason": "Error",
+                                             "info": {"message": "Category: SVD-HELLO; Reason: 42"}})]
+        self.assertTrue(self.server.handle("c").startswith("T06"))
+        self.assertIn("O" + "panic: Category: SVD-HELLO; Reason: 42\n".encode().hex(), self.received())
+        self.target.events = [("os_exit", {"kind": "panic", "category": "SVD-HELLO", "reason": 42}), ("exited", 0)]
+        self.assertEqual(self.server.handle("C06"), "X06")
+        self.assertIn(("resume", THREAD), self.target.calls)
+
+    def test_step_with_a_signal(self):
+        self.target.events = [("suspended", {"thread": THREAD, "pc": 0, "reason": "Step", "info": {}})]
+        self.assertTrue(self.server.handle("S05").startswith("T05"))
+        self.assertIn(("step", THREAD), self.target.calls)
 
     def test_interrupt_suspends(self):
         self.gdb.sendall(b"\x03")

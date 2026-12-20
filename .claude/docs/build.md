@@ -22,7 +22,8 @@ running or debugging them (EKA2L1, gdb: the plan's steps 3–6), not the backup 
 - `cmake/`
 - `tools/symbian/fix-gcce4symbian-headers.ps1`: fixes GCCE4Symbian's `e32cmn.h` and `gcce.h` in a copy.
 - `templates/hello/`: the hello world (UID3 `0xE7DE0001`, no capabilities, `RDebug` lines from nested calls; with a
-  number of seconds as its argument, `svd_hello.exe 20`, it then waits that long, a line a second).
+  number of seconds as its argument, `svd_hello.exe 20`, it then waits that long, a line a second; `panic` ends it with
+  the panic SVD-HELLO 42, `crash` writes through a null pointer: things for a debugger to show).
 - `templates/`
 
 ## What a developer needs (never in the repository)

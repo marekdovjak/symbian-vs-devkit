@@ -1,7 +1,9 @@
 // The hello world of symbian-vs-devkit: a console-less EXE for Symbian Anna/Belle. It prints a few lines to the debug
 // output (RDebug: the emulator's log, CODA's console) from functions a few calls deep, with locals to look at, so a
-// debugger has something to stop in and step through. It ends with 0 when the sum is right. With a number of seconds
-// on its command line (`svd_hello.exe 20`) it then waits that long, a line a second: a running program to interrupt.
+// debugger has something to stop in and step through. It ends with 0 when the sum is right. Its command line asks for
+// more, for trying a debugger: a number of seconds (`svd_hello.exe 20`) to wait that long, a line a second (a running
+// program to interrupt); `panic` to end with the panic SVD-HELLO 42; `crash` to write through a null pointer (a CPU
+// exception).
 
 #include <e32base.h>
 #include <e32debug.h>
@@ -39,18 +41,40 @@ TInt Check(TInt aCount)
     return sum == expected ? KErrNone : KErrGeneral;
 }
 
-// The seconds given on the command line, 0 without one.
-TInt SecondsToWait()
+typedef TBuf<16> TCommandLine;
+
+// The command line, empty when it is longer than any it may hold.
+void ReadCommandLine(TCommandLine& aLine)
 {
-    TBuf<16> line;
-    if (User::CommandLineLength() > line.MaxLength())
+    aLine.Zero();
+    if (User::CommandLineLength() <= aLine.MaxLength())
     {
-        return 0;
+        User::CommandLine(aLine);
     }
-    User::CommandLine(line);
-    TLex lex(line);
+}
+
+// The seconds given on the command line, 0 without them.
+TInt SecondsToWait(const TCommandLine& aLine)
+{
+    TLex lex(aLine);
     TInt seconds = 0;
     return lex.Val(seconds) == KErrNone && seconds > 0 ? seconds : 0;
+}
+
+// What a debugger shows when a program fails: a panic, or a CPU exception (a write through a null pointer).
+void Fail(const TCommandLine& aLine)
+{
+    if (aLine == _L("panic"))
+    {
+        RDebug::Printf("svd_hello: panic SVD-HELLO 42");
+        User::Panic(_L("SVD-HELLO"), 42);
+    }
+    if (aLine == _L("crash"))
+    {
+        RDebug::Printf("svd_hello: a write through a null pointer");
+        TInt* volatile nowhere = NULL;
+        *nowhere = 42;
+    }
 }
 
 void Wait(TInt aSeconds)
@@ -67,7 +91,11 @@ void RunL()
     RDebug::Printf("svd_hello: start");
     User::LeaveIfError(Check(10));
     User::LeaveIfError(Check(100));
-    Wait(SecondsToWait());
+
+    TCommandLine line;
+    ReadCommandLine(line);
+    Fail(line);
+    Wait(SecondsToWait(line));
     RDebug::Printf("svd_hello: done");
 }
 } // namespace

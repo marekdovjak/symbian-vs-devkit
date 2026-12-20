@@ -144,4 +144,7 @@ For now a program is a console EXE (no GUI, no DLL) inside this repository.
 - **The server was ended by force** (its window closed, killed): the program on the phone is not ended; it runs on,
   or stays stopped if it was at a breakpoint. End it on the phone or restart CODA.
 
-Not yet tried: a panic or a crash under the debugger, VS Code.
+A crash (a CPU exception) stops at its line with the system's message in the Output window; continuing ends the
+program. A panic stops in the system's code with its category and reason in the Output window.
+
+Not yet tried: VS Code.
