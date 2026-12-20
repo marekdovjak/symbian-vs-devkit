@@ -91,5 +91,5 @@ private copy of that folder.
 - The Debug `.sisx` installs and runs on the 808 through CODA (2026-12-20, `coda.md`); in EKA2L1 too (`eka2l1.md`).
   On the E7 too (2026-12-20).
 - `svd_gles` (2026-12-20, 10 s each): the E7 (over USB) 360x640, `EGL 1.4, VideoCore III HW`, 56 frames a second;
-  the 808 (WLAN) 360x640, `VideoCore IV HW`, 61 frames a second; exit code 0. What the screen shows, the menu entry,
-  the keys and the turn: not yet checked by eye.
+  the 808 (WLAN) 360x640, `VideoCore IV HW`, 61 frames a second; exit code 0. Checked by eye (Marek, 2026-12-20): the
+  menu entry, the turning triangle, the screen's turn, the keys and the corner tap that end it, F5 with a breakpoint.
