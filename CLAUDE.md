@@ -13,6 +13,8 @@ bridge of our own from GDB to CODA (TCF) on the phones. Public under MIT (later 
 - `.claude/docs/build.md`: the native build (toolchain, CMake, presets, packaging, signing). `.claude/docs/backup.md`:
   the backup of the online sources.
 - `.claude/plans/roadmap-plan.md`: the phases and the steps still to do, with their status.
+- `docs/setup.md`: the public guide (what to install, the phone, the build, F5). A change of what a developer
+  installs or does updates it in the same step.
 - **The sibling project** `../su27-flanker-reborn` already proved much of this (its `.claude/docs/architecture.md`
   "Building for Symbian", `.claude/docs/setup.md` "Symbian" and "The phones", `tools/symbian/coda/coda.py`, a TCF
   client for CODA over WLAN). Read it there; what is used here is written down here.

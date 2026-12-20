@@ -25,9 +25,12 @@ _Last updated: 2026-12-20_
   `gdbserver.md`). Step 4: the install before the session and the IDE configurations (`tools/ide/ide_setup.py`,
   `ide.md`) done: **F5 in Visual Studio debugs the hello world on the 808 and the E7** (Marek, 2026-12-20); calls and
   returns are stepped by breakpoints since CODA's step froze the E7 (`gdbserver.md` "Stepping").
-- **Where to go on** (paused 2026-12-20 by Marek): step 5, the public guide `docs/setup.md` and README. Not yet
-  tried: VS Code's F5 (its `launch.json` is written), interrupting (Ctrl+C / Break All), a panic and a CPU exception
-  on a phone, writing registers or memory. Then "Phase 1, the rest" (EKA2L1) or the ideas under "Later, maybe".
+- **Phase 2 step 5 — the docs**: ✅ `docs/setup.md` (public: the PC, the phone, the build, F5, a program of one's own,
+  without an IDE, when something goes wrong) and README's status (2026-12-20).
+- **Where to go on**: not yet tried: VS Code's F5 (its `launch.json` is written), interrupting (Ctrl+C / Break
+  All), a panic and a CPU exception on a phone, writing registers or memory, Visual Studio's Stop (does the program
+  end on the phone?) and where Visual Studio shows the RDebug lines. Then "Phase 1, the rest" (EKA2L1) or the ideas
+  under "Later, maybe".
 
 ## Open questions for Marek
 

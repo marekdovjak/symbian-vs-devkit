@@ -77,4 +77,4 @@ private copy of that folder.
 ## On a phone
 
 - The Debug `.sisx` installs and runs on the 808 through CODA (2026-12-20, `coda.md`); in EKA2L1 too (`eka2l1.md`).
-  Not yet tried on the E7.
+  On the E7 too (2026-12-20).
