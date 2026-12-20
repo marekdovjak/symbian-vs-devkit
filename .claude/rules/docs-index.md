@@ -6,6 +6,9 @@ request names an area, read that doc first. A new doc gets its line in the same 
 - `background.md` — the research behind the project: GDB vs TCF, the sources that exist (Qt Creator 2.4.1, Carbide,
   App TRK, EDC, the emulator's kernel), the toolchains on Windows 11, EKA2L1's GDB stub, signing; aliases:
   background, research, prieskum, GDB, TCF, CODA, toolchains, EKA2L1
+- `backup.md` — the backup of the online sources (repositories as git bundles, toolchains, releases) with
+  `tools/backup/backup_sources.py`, its groups, manifest and restore; aliases: backup, záloha, zálohovanie, bundles,
+  OneDrive
 
 ## How a doc is tied to code
 
