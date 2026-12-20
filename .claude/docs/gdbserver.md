@@ -97,5 +97,7 @@ drives it:
 - **The server gone** (killed): the program is not ended; it runs on by itself (CODA no longer debugs it) and ends
   when it ends. A program stopped at a breakpoint at that moment would stay stopped: end it on the phone or restart
   CODA. Visual Studio's Stop sends gdb's kill first, so this should not happen from the IDE.
+- **In Visual Studio** (Marek, 2026-12-20, the 808, `svd_hello.exe 60`): the RDebug lines come one a second, Break
+  All stops the program, Continue runs it on, Stop ends it, and the next F5 starts cleanly.
 - CODA's `ProgramOutputConsoleLogger` passes every program's RDebug lines, not only the debugged one's: a leftover
   program's lines show in the session too.

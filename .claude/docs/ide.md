@@ -33,6 +33,8 @@ to it (`miDebuggerServerAddress`). The server: `gdbserver.md`; CODA: `coda.md`.
   `-stack-list-variables` (`i`, `sum`, `square`, `aCount`), `-exec-next` twice, `-exec-continue` to
   `*stopped,reason="exited-normally"`; the RDebug lines come as target output (`@"svd_hello: ..."`). The install
   took 4.3 s.
+- **Break All, Continue, Stop** in Visual Studio work on the 808, the program's RDebug lines show while it runs
+  (Marek, 2026-12-20; `gdbserver.md` "Interrupting and ending").
 - **Visual Studio's F5** (Visual Studio 2026, Open Folder, Marek, 2026-12-20): works on the 808 with the generated
   `launch.vs.json`: the configuration is in Select Startup Item, F5 builds, installs, starts and stops at the
   breakpoint. **VS Code**: not yet. The E7 from Visual Studio works too (F10 through `SumOfSquares`' loop, Marek, 2026-12-20).
