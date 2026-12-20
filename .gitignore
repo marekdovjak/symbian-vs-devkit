@@ -1,0 +1,25 @@
+# Build output
+/build/
+/out/
+
+# Visual Studio and VS Code local state
+/.vs/
+*.user
+
+# Python
+__pycache__/
+*.pyc
+
+# Never in the repository: Nokia's SDKs, phone firmware, emulator instances, signing keys
+/sdk/
+/firmware/
+*.fpsx
+*.vpl
+*.dcp
+*.key
+*.pem
+
+# Local notes of one machine
+/.claude/local/
+/.claude/rules/local-*.md
+/.claude/settings.local.json

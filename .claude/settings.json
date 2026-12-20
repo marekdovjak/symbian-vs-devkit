@@ -1,0 +1,118 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Read(**/src/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/src/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Write(**/src/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Read(**/tests/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/tests/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Write(**/tests/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Read(**/tools/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/tools/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Write(**/tools/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Read(**/templates/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/templates/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Write(**/templates/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Read(**/cmake/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/cmake/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Write(**/cmake/**)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Read(**/.claude/docs/*.md)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-for-file.sh\" || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs-after-edit.sh\" || true",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

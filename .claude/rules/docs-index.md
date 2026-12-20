@@ -1,0 +1,16 @@
+# Docs index: which doc covers an area
+
+One line per doc in `.claude/docs/`: the doc, the area in plain words, the short names people use for it. When a
+request names an area, read that doc first. A new doc gets its line in the same change.
+
+- `background.md` — the research behind the project: GDB vs TCF, the sources that exist (Qt Creator 2.4.1, Carbide,
+  App TRK, EDC, the emulator's kernel), the toolchains on Windows 11, EKA2L1's GDB stub, signing; aliases:
+  background, research, prieskum, GDB, TCF, CODA, toolchains, EKA2L1
+
+## How a doc is tied to code
+
+A doc names the files and folders it covers in its `## Key Files` section, in backticks, as paths from the
+repository root (`tools/gdb/symbian.py`, or a folder ending in a slash: `tools/gdb/`). The hook
+`.claude/hooks/docs-for-file.sh` uses that section to name a file's docs when the file is read or changed; the hook
+`.claude/hooks/docs-after-edit.sh` stops the end of a turn once when sources changed (`src/`, `tests/`, `tools/`,
+`templates/`, `cmake/`, the CMake files) and no doc did.
