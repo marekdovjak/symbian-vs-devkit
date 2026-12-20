@@ -2,10 +2,13 @@
 r"""Writes the debug configurations of Visual Studio (.vs/launch.vs.json) and VS Code (.vscode/launch.json) for every
 program of the repository (each `symbian_add_exe(NAME ...)` in a CMakeLists.txt), on a phone through CODA.
 
-    python -I tools/ide/ide_setup.py --phone [NAME=]HOST:PORT [--phone ...] [--preset belle-gcc14-debug]
-                                     [--gdb GDB.exe] [--port 2222]
+    python -I tools/ide/ide_setup.py --phone [NAME=]HOST:PORT [--phone ...] [--args "ARGUMENTS" ...]
+                                     [--preset belle-gcc14-debug] [--gdb GDB.exe] [--port 2222]
 
-    for example: --phone 808=192.168.1.174:1534 --phone E7=192.168.1.90:1534
+    for example: --phone 808=192.168.1.174:1534 --phone E7=192.168.1.90:1534 --args crash --args panic
+
+Each --args adds, next to the configuration without arguments, one that starts the program with these command-line
+arguments ("Symbian: svd_hello crash on the 808 (...)").
 
 F5 then builds the program (Visual Studio), starts coda-gdbserver (which installs the package when it changed and
 starts the program under CODA), connects gdb to it and runs to the first breakpoint. Both files are local (the
@@ -40,14 +43,14 @@ def programs():
     return sorted(found)
 
 
-def configuration(name, folder, phone, label, preset, gdb, port, vs):
+def configuration(name, folder, phone, label, arguments, preset, gdb, port, vs):
     build = os.path.join(ROOT, "build", preset, folder)
     elf = os.path.join(build, name + ".elf")
     sisx = os.path.join(build, name + ".sisx")
     server = os.path.join(ROOT, "tools", "coda", "coda_gdbserver.py")
     entry = {
         "type": "cppdbg",
-        "name": f"{PREFIX}{name} on the {label} ({phone})" if label else f"{PREFIX}{name} on the phone ({phone})",
+        "name": f"{PREFIX}{name}{' ' + arguments if arguments else ''} on the {label or 'phone'} ({phone})",
     }
     if vs:
         relative = os.path.join(folder, name + ".elf").replace("/", "\\")
@@ -61,7 +64,8 @@ def configuration(name, folder, phone, label, preset, gdb, port, vs):
         "miDebuggerPath": gdb,
         "miDebuggerServerAddress": f"localhost:{port}",
         "debugServerPath": sys.executable,
-        "debugServerArgs": f'-I "{server}" {phone} {name}.exe --install "{sisx}" --listen 127.0.0.1:{port}',
+        "debugServerArgs": f'-I "{server}" {phone} {name}.exe{" " + arguments if arguments else ""} --install "{sisx}"'
+                           f' --listen 127.0.0.1:{port}',
         "serverStarted": "waiting for gdb",
         "serverLaunchTimeout": 120000,
         "filterStdout": True,
@@ -100,6 +104,8 @@ def main(arguments):
     parser = argparse.ArgumentParser(description="Debug configurations for Visual Studio and VS Code.")
     parser.add_argument("--phone", required=True, action="append",
                         help="CODA's address on a phone, [NAME=]HOST:PORT; may be given for each phone")
+    parser.add_argument("--args", action="append", default=[], dest="arguments",
+                        help="command-line arguments for an extra configuration of each program; may be repeated")
     parser.add_argument("--preset", default="belle-gcc14-debug")
     parser.add_argument("--gdb", default=DEFAULT_GDB)
     parser.add_argument("--port", type=int, default=2222)
@@ -110,6 +116,9 @@ def main(arguments):
         if not re.fullmatch(r"[A-Za-z0-9.\-]+:\d+", address) or not re.fullmatch(r"[A-Za-z0-9 _.\-]*", label):
             parser.error(f"--phone {value}: must be [NAME=]HOST:PORT")
         phones.append((label, address))
+    for arguments in options.arguments:
+        if not re.fullmatch(r"[A-Za-z0-9 _.\-]+", arguments):
+            parser.error(f"--args {arguments!r}: letters, digits, spaces, '_', '.' and '-' only")
     if not os.path.isfile(options.gdb):
         parser.error(f"--gdb {options.gdb}: no such file (the Arm GNU Toolchain's arm-none-eabi-gdb.exe)")
     found = programs()
@@ -117,8 +126,10 @@ def main(arguments):
         parser.error("no symbian_add_exe in any CMakeLists.txt")
     for vs, path, version in ((True, os.path.join(ROOT, ".vs", "launch.vs.json"), "0.2.1"),
                               (False, os.path.join(ROOT, ".vscode", "launch.json"), "0.2.0")):
-        merge(path, version, [configuration(name, folder, address, label, options.preset, options.gdb, options.port, vs)
-                              for name, folder in found for label, address in phones])
+        merge(path, version, [configuration(name, folder, address, label, arguments, options.preset, options.gdb,
+                                            options.port, vs)
+                              for name, folder in found for label, address in phones
+                              for arguments in [""] + options.arguments])
     for name, folder in found:
         print(f"  {name} ({folder})")
     return 0

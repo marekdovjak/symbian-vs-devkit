@@ -74,7 +74,9 @@ python -I tools/ide/ide_setup.py --phone 808=192.168.1.50:1534 --phone E7=192.16
 ```
 
 It writes `.vs\launch.vs.json` (Visual Studio) and `.vscode\launch.json` (VS Code) with a configuration per program
-and phone, "Symbian: svd_hello on the 808 (192.168.1.50:1534)". Both files are local (your phones' addresses, your
+and phone, "Symbian: svd_hello on the 808 (192.168.1.50:1534)". `--args "..."` (repeatable) adds configurations that
+start the program with those command-line arguments: `--args crash --args panic` shows what the debugger does when
+the hello world crashes or panics. Both files are local (your phones' addresses, your
 paths) and not in git. Your own configurations in them are kept.
 
 ## 5. F5
