@@ -95,5 +95,12 @@ never inside the image).
 
 ## Later, maybe
 
+- **Carbide's project layout in Open Folder** (Marek, 2026-12-20): a CMake function that reads `group/bld.inf` and
+  the `.mmp` files (TARGET, TARGETTYPE, UID, SOURCEPATH/SOURCE, USERINCLUDE/SYSTEMINCLUDE, LIBRARY, CAPABILITY,
+  EPOCSTACKSIZE) and builds them with `symbian_add_exe`, using the project's own `.pkg` instead of the generated
+  one, so an existing Carbide project opens in Visual Studio without being rewritten.
+- **A new project outside this repository**: one command that makes a folder with its CMake files, presets and the
+  IDE configurations, using this repository's toolchain, module and tools.
+
 - USB instead of WLAN for CODA (the Nokia serial driver on Windows 11).
 - A GUI (Avkon) and an EGL/GLES 2.0 template.

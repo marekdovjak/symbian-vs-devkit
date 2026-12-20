@@ -44,6 +44,23 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
   seen once on the 808 as gdb's `warning: Exception condition detected on fd` instead of `exited normally`; with
   the linger the 808 session ends with all RDebug lines and `exited normally` (2026-12-20).
 
+## Stepping
+
+- **The E7 froze** (2026-12-20, Visual Studio, F10 through `SumOfSquares`' loop): Visual Studio showed an exception,
+  then the whole phone hung until a restart. The line `TInt64(i) * i` calls `__aeabi_lmul` with a Thumb
+  `blx 9400 <__aeabi_lmul@plt>`: into an ARM import stub (`ldr pc, [pc, #-4]`) and on into `drtaeabi.dll` in ROM.
+  gdb's `next` single-steps that `blx`; CODA's step into an instruction that changes the processor's mode is the
+  likely cause (not tried again: it costs a restart). On the 808 the same step had worked.
+- **So the server steps calls and returns by breakpoints** (`step_breakpoints`): for Thumb `BL`/`BLX` (immediate
+  and register), `BX`, `POP {..., pc}` and ARM `BL`, `BLX`, `BX`, `LDR pc, [pc, #...]` (an import stub) it computes
+  where the instruction goes, puts its own breakpoints there (Thumb or ARM by the target's lowest bit) and at the
+  next instruction, resumes, and removes them at the stop. Other instructions stay CODA's step into (mode 2).
+- **Never into the system's code** (0x80000000 and up): a call there stops after the call, an import stub's jump
+  there stops at the return address in lr, a return there runs to the next breakpoint.
+- **Verified** (both phones, the same gdb session, identical output): `next` over line 17 twelve times (four times
+  through the `blx`), `next` out of `SumOfSquares` (`POP {pc}`), `step`/`next` over `Expected`, `RDebug::Printf`
+  (the import stub, back by lr) and `Check`, `finish`, from `RunL` back into `E32Main`, to `exited normally`.
+
 ## Verified on the 808
 
 2026-12-20, the hello world's Debug build installed, CODA over WLAN, gdb 16.3 of the Arm GNU Toolchain 15.2:

@@ -61,6 +61,75 @@ SIGINT, SIGILL, SIGTRAP, SIGABRT, SIGSEGV = 2, 4, 5, 6, 11
 # CODA's RunControl resume modes (.claude/docs/coda.md "Running and stepping on the 808").
 RESUME, STEP_OVER, STEP_INTO = 0, 1, 2
 
+# The system's code (ROM, the kernel) starts here: no breakpoint of the server's own is put there.
+SYSTEM_CODE = 0x80000000
+
+
+def sign_extend(value, bits):
+    return value - (1 << bits) if value & (1 << (bits - 1)) else value
+
+
+def step_breakpoints(pc, thumb, code, registers, read_word):
+    """Where a single step of a call or a return may end, as [(address, kind)] (kind 2 Thumb, 4 ARM), or None when
+    the instruction is none of these and CODA's own single step does it.
+
+    CODA's step of an instruction that changes the processor's mode (BLX into an import stub in ARM code) froze the
+    E7 (.claude/docs/gdbserver.md "Stepping"): such instructions are run to a breakpoint instead, at the call's or
+    return's target and at the next instruction (a conditional ARM call may not be taken). No breakpoint goes into
+    the system's code: a target there is left out (the program then stops at the next instruction after the call;
+    for a jump into the system, an import stub's `ldr pc`, at the return address in lr; for a return into the system
+    at the next breakpoint)."""
+    points = []
+
+    def at(address, next_address, next_kind, back_by_lr=False):
+        if address & 1:
+            target = (address & ~1, 2)
+        else:
+            target = (address & ~3, 4)
+        if target[0] < SYSTEM_CODE:
+            points.append(target)
+        elif back_by_lr and registers[14] < SYSTEM_CODE:
+            points.append((registers[14] & ~1, 2) if registers[14] & 1 else (registers[14] & ~3, 4))
+        if next_address is not None:
+            points.append((next_address, next_kind))
+        return points
+
+    if thumb:
+        first = int.from_bytes(code[0:2], "little")
+        second = int.from_bytes(code[2:4], "little") if len(code) >= 4 else 0
+        if first & 0xF800 == 0xF000 and second & 0xE800 == 0xE800:
+            # BL / BLX with an immediate: two halfwords (ARMv5T).
+            offset = sign_extend(((first & 0x7FF) << 12) | ((second & 0x7FF) << 1), 23)
+            target = pc + 4 + offset
+            if second & 0xF800 == 0xE800:      # BLX: into ARM code
+                return at(target & ~3, pc + 4, 2)
+            return at(target | 1, pc + 4, 2)
+        if first & 0xFF87 == 0x4780:           # BLX register
+            return at(registers[(first >> 3) & 0xF], pc + 2, 2)
+        if first & 0xFF87 == 0x4700:           # BX register (a return or a jump)
+            return at(registers[(first >> 3) & 0xF], None, 2)
+        if first & 0xFF00 == 0xBD00:           # POP {..., pc}
+            count = bin(first & 0xFF).count("1")
+            return at(read_word(registers[13] + 4 * count), None, 2)
+        return None
+    word = int.from_bytes(code[0:4], "little")
+    condition = word >> 28
+    if word & 0xFE000000 == 0xFA000000:        # BLX with an immediate: into Thumb code
+        target = pc + 8 + (sign_extend(word & 0xFFFFFF, 24) << 2) + ((word >> 23) & 2)
+        return at(target | 1, pc + 4, 4)
+    if condition != 0xF and word & 0x0F000000 == 0x0B000000:     # BL
+        target = pc + 8 + (sign_extend(word & 0xFFFFFF, 24) << 2)
+        return at(target & ~3, pc + 4, 4)
+    if condition != 0xF and word & 0x0FFFFFF0 == 0x012FFF30:     # BLX register
+        return at(registers[word & 0xF], pc + 4, 4)
+    if condition != 0xF and word & 0x0FFFFFF0 == 0x012FFF10:     # BX register
+        return at(registers[word & 0xF], pc + 4 if condition != 0xE else None, 4)
+    if condition == 0xE and word & 0x0F7FF000 == 0x051FF000:     # LDR pc, [pc, #+-imm]: an import stub
+        offset = word & 0xFFF
+        address = pc + 8 + (offset if word & 0x00800000 else -offset)
+        return at(read_word(address), None, 4, back_by_lr=True)
+    return None
+
 
 class Target:
     """The program on the phone, through CODA. Registers come and go as big-endian bytes."""
@@ -245,6 +314,20 @@ class Target:
         for key in list(self.breakpoints):
             self.remove_breakpoint(*key)
 
+    def add_temporary(self, address, kind):
+        """A breakpoint of the server's own (a step); returns its CODA id."""
+        self.counter += 1
+        identifier = f"svdstep{self.counter}"
+        location = address | 1 if kind in (2, 3) else address
+        C.check(self.coda.command("Breakpoints", "add", {"ID": identifier, "Enabled": True, "Location": str(location),
+                                                         "ContextIds": [self.process]}),
+                f"step break 0x{address:08x}")
+        return identifier
+
+    def remove_temporary(self, identifiers):
+        if identifiers:
+            C.check(self.coda.command("Breakpoints", "remove", list(identifiers)), "remove the step's breakpoints")
+
 
 def thread_number(context):
     """gdb's thread id for a CODA thread context ("p937.t938" -> 938)."""
@@ -415,15 +498,37 @@ class Server:
     # Running.
     def run(self, step):
         thread = self.thread
+        points = self.step_points(thread) if step else None
         self.registers = {}
-        if step:
-            self.target.step(thread)
-        else:
-            self.target.resume(thread)
-        for line in self.logs:
-            self.console(line)
-        self.logs = []
-        return self.wait()
+        temporary = []
+        try:
+            if points is not None:
+                # A call or a return: run to breakpoints at where it may go (step_breakpoints).
+                for address, kind in dict.fromkeys(points):
+                    temporary.append(self.target.add_temporary(address, kind))
+                self.out(f"step by breakpoints: {', '.join(f'0x{address:08x}' for address, _ in points) or 'none'}")
+                self.target.resume(thread)
+            elif step:
+                self.target.step(thread)
+            else:
+                self.target.resume(thread)
+            for line in self.logs:
+                self.console(line)
+            self.logs = []
+            return self.wait()
+        finally:
+            if temporary and not self.finished:
+                self.target.remove_temporary(temporary)
+
+    def step_points(self, thread):
+        values = self.regs(thread)
+        pc = values[PC]
+        thumb = bool(values[CPSR] & 0x20)
+        code = self.target.read_memory(pc, 4)
+        if len(code) < (2 if thumb else 4):
+            return None
+        read_word = lambda address: int.from_bytes(self.target.read_memory(address, 4).ljust(4, b"\0"), "little")  # noqa: E731
+        return step_breakpoints(pc, thumb, code, values, read_word)
 
     def console(self, line):
         self.out(f"log: {line}")

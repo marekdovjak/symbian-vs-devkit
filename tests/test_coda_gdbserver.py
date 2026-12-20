@@ -54,6 +54,13 @@ class FakeTarget:
     def remove_all_breakpoints(self):
         self.breakpoints.clear()
 
+    def add_temporary(self, address, kind):
+        self.calls.append(("add_temporary", address, kind))
+        return f"t{address:x}"
+
+    def remove_temporary(self, identifiers):
+        self.calls.append(("remove_temporary", list(identifiers)))
+
     def resume(self, thread):
         self.calls.append(("resume", thread))
 
@@ -171,6 +178,18 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(reply.startswith("T05"))
         self.assertIn("0f:a2004000;", reply)
 
+    def test_step_of_a_call_runs_to_breakpoints(self):
+        self.target.memory.update({0x4000CE + index: byte for index, byte in enumerate(bytes.fromhex("01f098e9"))})
+        self.target.values[S.PC] = 0x4000CE
+        self.server.stopped_at_start(THREAD)
+        self.target.events = [("suspended", {"thread": THREAD, "pc": 0x401400, "reason": "Breakpoint", "info": {}})]
+        self.assertTrue(self.server.handle("s").startswith("T05"))
+        self.assertIn(("add_temporary", 0x401400, 4), self.target.calls)
+        self.assertIn(("add_temporary", 0x4000D2, 2), self.target.calls)
+        self.assertIn(("resume", THREAD), self.target.calls)
+        self.assertNotIn(("step", THREAD), self.target.calls)
+        self.assertEqual(self.target.calls[-1], ("remove_temporary", ["t401400", "t4000d2"]))
+
     def test_continue_logs_and_exit(self):
         self.target.events = [("log", "svd_hello: start"),
                               ("suspended", {"thread": THREAD, "pc": 0, "reason": "Shared Library", "info": {}}),
@@ -215,6 +234,65 @@ class ServerTest(unittest.TestCase):
     def test_unknown_is_empty(self):
         self.assertEqual(self.server.handle("vMustReplyEmpty"), "")
         self.assertEqual(self.server.handle("vCont?"), "")
+
+
+class StepBreakpointsTest(unittest.TestCase):
+    """Instructions of the hello world's Debug ELF, at the addresses the phone runs them (code at 0x400000)."""
+    REGS = [0] * 17
+
+    def points(self, pc, thumb, hex_bytes, registers=None, memory=None):
+        memory = memory or {}
+        return S.step_breakpoints(pc, thumb, bytes.fromhex(hex_bytes), registers or self.REGS,
+                                  lambda address: memory.get(address, 0))
+
+    def test_thumb_blx_into_an_arm_import_stub(self):
+        # 80ce: f001 e998  blx 9400 <__aeabi_lmul@plt>
+        self.assertEqual(self.points(0x4000CE, True, "01f098e9"), [(0x401400, 4), (0x4000D2, 2)])
+
+    def test_thumb_bl(self):
+        # 8178: f7ff ff92  bl 80a0 <SumOfSquares>
+        self.assertEqual(self.points(0x400178, True, "fff792ff"), [(0x4000A0, 2), (0x40017C, 2)])
+
+    def test_thumb_pop_pc(self):
+        # 8104: bdb0  pop {r4, r5, r7, pc}: pc is the fourth word on the stack
+        registers = list(self.REGS)
+        registers[13] = 0x511E40
+        self.assertEqual(self.points(0x400104, True, "b0bd0000", registers, {0x511E4C: 0x40017D}),
+                         [(0x40017C, 2)])
+
+    def test_thumb_blx_register(self):
+        # 8260: 4790  blx r2
+        registers = list(self.REGS)
+        registers[2] = 0x400301
+        self.assertEqual(self.points(0x400260, True, "90470000", registers), [(0x400300, 2), (0x400262, 2)])
+
+    def test_call_into_the_system_stops_after_it(self):
+        registers = list(self.REGS)
+        registers[2] = 0x80478809
+        self.assertEqual(self.points(0x400260, True, "90470000", registers), [(0x400262, 2)])
+
+    def test_arm_bx_lr(self):
+        # 8370: e12fff1e  bx lr
+        registers = list(self.REGS)
+        registers[14] = 0x40024B
+        self.assertEqual(self.points(0x400370, False, "1eff2fe1", registers), [(0x40024A, 2)])
+
+    def test_arm_blx_register(self):
+        # 8310: e12fff34  blx r4
+        registers = list(self.REGS)
+        registers[4] = 0x400200
+        self.assertEqual(self.points(0x400310, False, "34ff2fe1", registers), [(0x400200, 4), (0x400314, 4)])
+
+    def test_import_stub_into_the_system_returns_by_lr(self):
+        # 9400: e51ff004  ldr pc, [pc, #-4]; the word at 9404 holds the system's address
+        registers = list(self.REGS)
+        registers[14] = 0x4000D3
+        self.assertEqual(self.points(0x401400, False, "04f01fe5", registers, {0x401404: 0x8046FF69}),
+                         [(0x4000D2, 2)])
+
+    def test_other_instructions_are_coda_steps(self):
+        self.assertIsNone(self.points(0x4000B6, True, "fb691c00"))      # ldr r3, [r7, #28]
+        self.assertIsNone(self.points(0x401400, False, "0000a0e1"))     # mov r0, r0
 
 
 class InstallTest(unittest.TestCase):
