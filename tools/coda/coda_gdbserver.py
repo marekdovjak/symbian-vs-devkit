@@ -4,8 +4,9 @@ r"""coda-gdbserver: a GDB remote server that debugs a program on a Symbian phone
     python -I tools/coda/coda_gdbserver.py HOST:PORT PROGRAM.exe [ARG ...] [--install PACKAGE.sisx]
                                            [--listen ADDRESS:PORT] [-v]
 
-It connects to CODA at HOST:PORT, installs PACKAGE.sisx when it changed since its last install from this PC (a stamp
-PACKAGE.sisx.installed next to it: its SHA-256 and the phone), starts PROGRAM.exe under CODA's debugger, waits
+It connects to CODA at HOST:PORT, installs PACKAGE.sisx when it changed since its last install on that phone from this
+PC (a stamp PACKAGE.sisx.installed next to it: each phone's address with the SHA-256 it got), starts PROGRAM.exe under
+CODA's debugger, waits
 until the program's own code is loaded, then waits for one gdb on --listen (default 127.0.0.1:2222):
 
     arm-none-eabi-gdb PROGRAM.elf -ex "set remotetimeout 30" -ex "target remote localhost:2222"
@@ -518,18 +519,22 @@ def install_if_changed(coda, package, phone, out):
     with open(package, "rb") as file:
         digest = hashlib.sha256(file.read()).hexdigest()
     stamp = package + ".installed"
-    wanted = {"sha256": digest, "phone": phone}
+    phones = {}
     try:
         with open(stamp, encoding="utf-8") as file:
-            if json.load(file) == wanted:
-                out(f"{os.path.basename(package)}: installed already")
-                return False
+            phones = json.load(file)
+        if not isinstance(phones, dict) or "sha256" in phones:
+            phones = {}    # the stamp of an older server: one phone only
     except (OSError, ValueError):
         pass
+    if phones.get(phone) == digest:
+        out(f"{os.path.basename(package)}: installed already")
+        return False
     started = time.monotonic()
     C.install(coda, package)
+    phones[phone] = digest
     with open(stamp, "w", encoding="utf-8") as file:
-        json.dump(wanted, file)
+        json.dump(phones, file, indent=1)
     out(f"{os.path.basename(package)}: installed in {time.monotonic() - started:.1f} s")
     return True
 

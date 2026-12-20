@@ -19,7 +19,8 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
 ## coda-gdbserver
 
 - **Install**: with `--install` the package is installed (`coda.py`'s install) unless the same package (SHA-256)
-  was installed on the same phone from this PC last time: the stamp `PACKAGE.sisx.installed` beside it. Lines go to
+  was installed on the same phone from this PC last time: the stamp `PACKAGE.sisx.installed` beside it keeps each
+  phone's address with the SHA-256 it got, so switching between phones installs only what each lacks. Lines go to
   stdout; "waiting for gdb" is the IDE's sign to connect (`ide.md`).
 - **Start**: connects to CODA, starts the program (installed already) under the debugger, waits for CODA's module
   event of the program's own EXE (on the 808 the first stop: `CodeAddress` 0x00400000, `DataAddress` 0 for a
@@ -57,4 +58,6 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
   the RDebug lines in gdb's console; `continue` to `[Inferior 1 (Remote target) exited normally]`; detach at the end
   of a batch gdb. A session of break, step, continue to the end took about 5 s.
 - gdb warns `could not convert 'main' from the host encoding (CP1252)`: harmless (its charset), to be silenced.
-- Not yet tried: Ctrl+C (interrupt) on the phone, a panic, a CPU exception, writing registers or memory, the E7.
+- **The E7** (192.168.1.90:1534, the same day): the same session works the same way (install 8.0 s, break, `bt`,
+  `next`, locals, `finish` with 385, the RDebug lines, `exited normally`).
+- Not yet tried: Ctrl+C (interrupt) on the phone, a panic, a CPU exception, writing registers or memory.

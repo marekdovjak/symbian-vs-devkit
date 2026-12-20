@@ -231,12 +231,14 @@ class InstallTest(unittest.TestCase):
                 self.assertTrue(S.install_if_changed(None, package, "phone:1534", lambda line: None))
                 self.assertFalse(S.install_if_changed(None, package, "phone:1534", lambda line: None))
                 self.assertTrue(S.install_if_changed(None, package, "other:1534", lambda line: None))
+                self.assertFalse(S.install_if_changed(None, package, "phone:1534", lambda line: None))
                 with open(package, "wb") as file:
                     file.write(b"two")
                 self.assertTrue(S.install_if_changed(None, package, "other:1534", lambda line: None))
+                self.assertTrue(S.install_if_changed(None, package, "phone:1534", lambda line: None))
         finally:
             S.C.install = original
-        self.assertEqual(len(installed), 3)
+        self.assertEqual(len(installed), 4)
 
     def test_options(self):
         self.assertEqual(S.options(["h:1", "a.exe", "x", "-v", "--listen", "127.0.0.1:3333"]),

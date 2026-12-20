@@ -2,7 +2,10 @@
 r"""Writes the debug configurations of Visual Studio (.vs/launch.vs.json) and VS Code (.vscode/launch.json) for every
 program of the repository (each `symbian_add_exe(NAME ...)` in a CMakeLists.txt), on a phone through CODA.
 
-    python -I tools/ide/ide_setup.py --phone HOST:PORT [--preset belle-gcc14-debug] [--gdb GDB.exe] [--port 2222]
+    python -I tools/ide/ide_setup.py --phone [NAME=]HOST:PORT [--phone ...] [--preset belle-gcc14-debug]
+                                     [--gdb GDB.exe] [--port 2222]
+
+    for example: --phone 808=192.168.1.174:1534 --phone E7=192.168.1.90:1534
 
 F5 then builds the program (Visual Studio), starts coda-gdbserver (which installs the package when it changed and
 starts the program under CODA), connects gdb to it and runs to the first breakpoint. Both files are local (the
@@ -37,14 +40,14 @@ def programs():
     return sorted(found)
 
 
-def configuration(name, folder, phone, preset, gdb, port, vs):
+def configuration(name, folder, phone, label, preset, gdb, port, vs):
     build = os.path.join(ROOT, "build", preset, folder)
     elf = os.path.join(build, name + ".elf")
     sisx = os.path.join(build, name + ".sisx")
     server = os.path.join(ROOT, "tools", "coda", "coda_gdbserver.py")
     entry = {
         "type": "cppdbg",
-        "name": f"{PREFIX}{name} on the phone ({phone})",
+        "name": f"{PREFIX}{name} on the {label} ({phone})" if label else f"{PREFIX}{name} on the phone ({phone})",
     }
     if vs:
         relative = os.path.join(folder, name + ".elf").replace("/", "\\")
@@ -95,13 +98,18 @@ def merge(path, version, entries):
 
 def main(arguments):
     parser = argparse.ArgumentParser(description="Debug configurations for Visual Studio and VS Code.")
-    parser.add_argument("--phone", required=True, help="CODA's address on the phone, HOST:PORT")
+    parser.add_argument("--phone", required=True, action="append",
+                        help="CODA's address on a phone, [NAME=]HOST:PORT; may be given for each phone")
     parser.add_argument("--preset", default="belle-gcc14-debug")
     parser.add_argument("--gdb", default=DEFAULT_GDB)
     parser.add_argument("--port", type=int, default=2222)
     options = parser.parse_args(arguments)
-    if not re.fullmatch(r"[A-Za-z0-9.\-]+:\d+", options.phone):
-        parser.error("--phone must be HOST:PORT")
+    phones = []
+    for value in options.phone:
+        label, _, address = value.rpartition("=")
+        if not re.fullmatch(r"[A-Za-z0-9.\-]+:\d+", address) or not re.fullmatch(r"[A-Za-z0-9 _.\-]*", label):
+            parser.error(f"--phone {value}: must be [NAME=]HOST:PORT")
+        phones.append((label, address))
     if not os.path.isfile(options.gdb):
         parser.error(f"--gdb {options.gdb}: no such file (the Arm GNU Toolchain's arm-none-eabi-gdb.exe)")
     found = programs()
@@ -109,8 +117,8 @@ def main(arguments):
         parser.error("no symbian_add_exe in any CMakeLists.txt")
     for vs, path, version in ((True, os.path.join(ROOT, ".vs", "launch.vs.json"), "0.2.1"),
                               (False, os.path.join(ROOT, ".vscode", "launch.json"), "0.2.0")):
-        merge(path, version, [configuration(name, folder, options.phone, options.preset, options.gdb, options.port, vs)
-                              for name, folder in found])
+        merge(path, version, [configuration(name, folder, address, label, options.preset, options.gdb, options.port, vs)
+                              for name, folder in found for label, address in phones])
     for name, folder in found:
         print(f"  {name} ({folder})")
     return 0

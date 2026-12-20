@@ -8,7 +8,8 @@ to it (`miDebuggerServerAddress`). The server: `gdbserver.md`; CODA: `coda.md`.
 
 - `tools/ide/ide_setup.py` — writes `.vs/launch.vs.json` (Visual Studio's Open Folder) and `.vscode/launch.json`
   (VS Code, the C/C++ extension) with one configuration per `symbian_add_exe` of the repository:
-  `python -I tools/ide/ide_setup.py --phone 192.168.1.174:1534 [--preset belle-gcc14-debug] [--gdb ...] [--port 2222]`.
+  `python -I tools/ide/ide_setup.py --phone 808=192.168.1.174:1534 --phone E7=192.168.1.90:1534 [--preset ...]
+  [--gdb ...] [--port 2222]`: one configuration per program and phone (`Symbian: svd_hello on the E7 (...)`).
   Configurations named `Symbian: ...` are replaced, others kept. Both files are local (the phone's address, this
   PC's paths; `.vs/` and `.vscode/` are ignored by git): each developer runs the script once, again when the phone's
   address changes or a program is added.
@@ -34,4 +35,4 @@ to it (`miDebuggerServerAddress`). The server: `gdbserver.md`; CODA: `coda.md`.
   took 4.3 s.
 - **Visual Studio's F5** (Visual Studio 2026, Open Folder, Marek, 2026-12-20): works on the 808 with the generated
   `launch.vs.json`: the configuration is in Select Startup Item, F5 builds, installs, starts and stops at the
-  breakpoint. **VS Code**: not yet.
+  breakpoint. **VS Code**: not yet. The E7 from Visual Studio: not yet (from gdb it works, `gdbserver.md`).

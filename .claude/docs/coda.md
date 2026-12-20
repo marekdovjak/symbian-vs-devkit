@@ -17,6 +17,7 @@ Windows 11 with a small client of its own and, in phase 2, a GDB remote server o
 - **Nokia 808** (Belle FP1): CODA on WLAN at `192.168.1.174:1534` (Marek's network, 2026-12-20). `hello` answers with
   the services ZeroCopy, DebugSessionControl, SymbianOSData, SymbianInstall, FileSystem, Breakpoints, Memory,
   RunControl, Settings, Registers, Processes, Control, Echo, Logging, Locator.
+- **Nokia E7** (Anna/Belle): CODA on WLAN at `192.168.1.90:1534` (2026-12-20), the same services as the 808's.
 - **Self-signed packages** install only while ROMPatcher's InstallServer patch is on; after a restart it is off until
   ROMPatcher applies it again, and `install` fails with "Certificate is invalid or expired, or the phone's clock may
   be different ...". The 808's CODA debugs only executables with the DEBUGGABLE flag (`elf2e32 --debuggable`, set by
