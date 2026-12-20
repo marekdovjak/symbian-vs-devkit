@@ -217,6 +217,34 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.server.handle("vCont?"), "")
 
 
+class InstallTest(unittest.TestCase):
+    def test_installed_only_when_changed(self):
+        import tempfile
+        installed = []
+        original = S.C.install
+        S.C.install = lambda coda, package: installed.append(package)
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                package = os.path.join(folder, "svd_hello.sisx")
+                with open(package, "wb") as file:
+                    file.write(b"one")
+                self.assertTrue(S.install_if_changed(None, package, "phone:1534", lambda line: None))
+                self.assertFalse(S.install_if_changed(None, package, "phone:1534", lambda line: None))
+                self.assertTrue(S.install_if_changed(None, package, "other:1534", lambda line: None))
+                with open(package, "wb") as file:
+                    file.write(b"two")
+                self.assertTrue(S.install_if_changed(None, package, "other:1534", lambda line: None))
+        finally:
+            S.C.install = original
+        self.assertEqual(len(installed), 3)
+
+    def test_options(self):
+        self.assertEqual(S.options(["h:1", "a.exe", "x", "-v", "--listen", "127.0.0.1:3333"]),
+                         ("h:1", "a.exe", ["x"], None, "127.0.0.1:3333", True))
+        with self.assertRaises(S.C.CodaError):
+            S.options(["h:1", "a.exe", "--install", "no-such.sisx"])
+
+
 class TranslateTest(unittest.TestCase):
     def target(self):
         target = S.Target.__new__(S.Target)

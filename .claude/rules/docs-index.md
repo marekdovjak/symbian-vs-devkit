@@ -19,6 +19,9 @@ request names an area, read that doc first. A new doc gets its line in the same 
 - `gdbserver.md` — the GDB remote servers of the project: the protocol's framing `tools/gdb/rsp.py`,
   coda-gdbserver `tools/coda/coda_gdbserver.py` (gdb to CODA on the phones); aliases: gdbserver, coda-gdbserver, RSP,
   GDB remote, qOffsets, proxy
+- `ide.md` — debugging from Visual Studio and VS Code: `tools/ide/ide_setup.py` writing `launch.vs.json` and
+  `launch.json` (MIEngine, cppdbg, the server started by the IDE); aliases: Visual Studio, VS, VS Code, F5,
+  launch.vs.json, launch.json, MIEngine, cppdbg
 - `backup.md` — the backup of the online sources (repositories as git bundles, toolchains, releases) with
   `tools/backup/backup_sources.py`, its groups, manifest and restore; aliases: backup, záloha, zálohovanie, bundles,
   OneDrive

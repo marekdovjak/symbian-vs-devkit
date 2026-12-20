@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 r"""coda-gdbserver: a GDB remote server that debugs a program on a Symbian phone through CODA (TCF over WLAN).
 
-    python -I tools/coda/coda_gdbserver.py HOST:PORT PROGRAM.exe [ARG ...] [--listen ADDRESS:PORT] [-v]
+    python -I tools/coda/coda_gdbserver.py HOST:PORT PROGRAM.exe [ARG ...] [--install PACKAGE.sisx]
+                                           [--listen ADDRESS:PORT] [-v]
 
-It connects to CODA at HOST:PORT, starts PROGRAM.exe (in \sys\bin, installed already) under CODA's debugger, waits
+It connects to CODA at HOST:PORT, installs PACKAGE.sisx when it changed since its last install from this PC (a stamp
+PACKAGE.sisx.installed next to it: its SHA-256 and the phone), starts PROGRAM.exe under CODA's debugger, waits
 until the program's own code is loaded, then waits for one gdb on --listen (default 127.0.0.1:2222):
 
     arm-none-eabi-gdb PROGRAM.elf -ex "set remotetimeout 30" -ex "target remote localhost:2222"
@@ -12,10 +14,13 @@ gdb learns where the program's code runs from qOffsets (TextSeg/DataSeg), so its
 It reads and writes registers and memory, sets breakpoints (Z0), steps by instruction (CODA's step into), continues,
 interrupts (Ctrl+C), lists the program's threads; the program's RDebug lines go to gdb's console. The session ends
 with the program's end, with gdb's kill (the program is ended) or detach (the program runs on). -v prints every
-packet. Facts: .claude/docs/gdbserver.md.
+packet. Its lines go to stdout; "waiting for gdb" tells an IDE (MIEngine's serverStarted) that gdb may connect.
+Facts: .claude/docs/gdbserver.md.
 """
 
 import base64
+import hashlib
+import json
 import os
 import select
 import socket
@@ -508,17 +513,44 @@ class Server:
         self.finished = True
 
 
+def install_if_changed(coda, package, phone, out):
+    """Installs the package unless the same one was installed on this phone from here last time."""
+    with open(package, "rb") as file:
+        digest = hashlib.sha256(file.read()).hexdigest()
+    stamp = package + ".installed"
+    wanted = {"sha256": digest, "phone": phone}
+    try:
+        with open(stamp, encoding="utf-8") as file:
+            if json.load(file) == wanted:
+                out(f"{os.path.basename(package)}: installed already")
+                return False
+    except (OSError, ValueError):
+        pass
+    started = time.monotonic()
+    C.install(coda, package)
+    with open(stamp, "w", encoding="utf-8") as file:
+        json.dump(wanted, file)
+    out(f"{os.path.basename(package)}: installed in {time.monotonic() - started:.1f} s")
+    return True
+
+
 def options(arguments):
     listen = "127.0.0.1:2222"
     verbose = False
+    package = None
     rest = []
     index = 0
     while index < len(arguments):
         argument = arguments[index]
-        if argument == "--listen":
+        if argument in ("--listen", "--install"):
             if index + 1 >= len(arguments):
-                raise C.CodaError("--listen needs ADDRESS:PORT")
-            listen = arguments[index + 1]
+                raise C.CodaError(f"{argument} needs a value")
+            if argument == "--listen":
+                listen = arguments[index + 1]
+            else:
+                package = arguments[index + 1]
+                if not os.path.isfile(package):
+                    raise C.CodaError(f"--install {package}: no such file")
             index += 2
             continue
         if argument == "-v":
@@ -527,16 +559,19 @@ def options(arguments):
             rest.append(argument)
         index += 1
     if len(rest) < 2:
-        raise C.CodaError("usage: coda_gdbserver.py HOST:PORT PROGRAM.exe [ARG ...] [--listen ADDRESS:PORT] [-v]")
-    return rest[0], rest[1], rest[2:], listen, verbose
+        raise C.CodaError("usage: coda_gdbserver.py HOST:PORT PROGRAM.exe [ARG ...] [--install PACKAGE.sisx] "
+                          "[--listen ADDRESS:PORT] [-v]")
+    return rest[0], rest[1], rest[2:], package, listen, verbose
 
 
 def main(arguments):
-    phone, executable, program_arguments, listen, verbose = options(arguments)
-    out = lambda line: print(line, file=sys.stderr, flush=True)  # noqa: E731
+    phone, executable, program_arguments, package, listen, verbose = options(arguments)
+    out = lambda line: print(line, flush=True)  # noqa: E731
     host, port = listen.rsplit(":", 1)
     listener = socket.create_server((host, int(port)))
     coda = C.Coda(phone)
+    if package:
+        install_if_changed(coda, package, phone, out)
     target = Target(coda, executable, out)
     thread = target.start(program_arguments)
     out(f"{executable} started as {target.process}, its code at 0x{target.code_base:08x}; waiting for gdb on {listen}")

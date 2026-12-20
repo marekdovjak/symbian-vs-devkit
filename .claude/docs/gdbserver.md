@@ -13,10 +13,14 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
 - `tests/test_rsp.py`, `tests/test_coda_gdbserver.py` — unit tests without a phone (a fake target, a socket
   pair for gdb): `python -I -m unittest discover -s tests`.
 - `tools/coda/coda_gdbserver.py` — coda-gdbserver:
-  `python -I tools/coda/coda_gdbserver.py HOST:PORT PROGRAM.exe [ARG ...] [--listen 127.0.0.1:2222] [-v]`.
+  `python -I tools/coda/coda_gdbserver.py HOST:PORT PROGRAM.exe [ARG ...] [--install PACKAGE.sisx]
+  [--listen 127.0.0.1:2222] [-v]`.
 
 ## coda-gdbserver
 
+- **Install**: with `--install` the package is installed (`coda.py`'s install) unless the same package (SHA-256)
+  was installed on the same phone from this PC last time: the stamp `PACKAGE.sisx.installed` beside it. Lines go to
+  stdout; "waiting for gdb" is the IDE's sign to connect (`ide.md`).
 - **Start**: connects to CODA, starts the program (installed already) under the debugger, waits for CODA's module
   event of the program's own EXE (on the 808 the first stop: `CodeAddress` 0x00400000, `DataAddress` 0 for a
   program without data, the registers not yet meaningful, PC 4), only then listens for one gdb.

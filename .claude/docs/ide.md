@@ -1,0 +1,35 @@
+# Debugging from Visual Studio and VS Code
+
+Both IDEs debug through Microsoft's MIEngine (`cppdbg`) driving `arm-none-eabi-gdb` over gdb/MI; MIEngine starts
+coda-gdbserver itself (`debugServerPath`), waits for its line "waiting for gdb" (`serverStarted`), then connects gdb
+to it (`miDebuggerServerAddress`). The server: `gdbserver.md`; CODA: `coda.md`.
+
+## Key Files
+
+- `tools/ide/ide_setup.py` — writes `.vs/launch.vs.json` (Visual Studio's Open Folder) and `.vscode/launch.json`
+  (VS Code, the C/C++ extension) with one configuration per `symbian_add_exe` of the repository:
+  `python -I tools/ide/ide_setup.py --phone 192.168.1.174:1534 [--preset belle-gcc14-debug] [--gdb ...] [--port 2222]`.
+  Configurations named `Symbian: ...` are replaced, others kept. Both files are local (the phone's address, this
+  PC's paths; `.vs/` and `.vscode/` are ignored by git): each developer runs the script once, again when the phone's
+  address changes or a program is added.
+
+## A configuration
+
+- `type: cppdbg`, `MIMode: gdb`, `miDebuggerPath` the Arm GNU Toolchain's gdb (`SYMBIAN_GDB` or
+  `C:\Symbian\arm-gnu-toolchain-15.2\bin\arm-none-eabi-gdb.exe`), `program` the build's ELF (absolute).
+- Visual Studio: `project: CMakeLists.txt`, `projectTarget: "svd_hello.elf (templates\hello\svd_hello.elf)"` (the
+  target's artifact as CMake's file API names it): F5 builds the target first.
+- `debugServerPath` this PC's Python (`sys.executable` of the script's run), `debugServerArgs`
+  `-I tools/coda/coda_gdbserver.py PHONE NAME.exe --install NAME.sisx --listen 127.0.0.1:2222`: the package is
+  installed only when it changed (`NAME.sisx.installed` beside it), `serverLaunchTimeout` 120 s for the install.
+- `launchCompleteCommand: exec-continue` (the program is started already, stopped at its load);
+  `setupCommands`: `set remotetimeout 30`.
+
+## Verified
+
+- **gdb/MI as MIEngine drives it** (2026-12-20, the 808): `-file-exec-and-symbols`, `-target-select remote`,
+  `-break-insert -f hello.cpp:17`, `-exec-continue` to the breakpoint, `-stack-list-frames`,
+  `-stack-list-variables` (`i`, `sum`, `square`, `aCount`), `-exec-next` twice, `-exec-continue` to
+  `*stopped,reason="exited-normally"`; the RDebug lines come as target output (`@"svd_hello: ..."`). The install
+  took 4.3 s.
+- **Visual Studio's F5**: not yet. **VS Code**: not yet.

@@ -23,3 +23,6 @@ __pycache__/
 /.claude/local/
 /.claude/rules/local-*.md
 /.claude/settings.local.json
+
+# VS Code launch configurations made by tools/ide/ide_setup.py (local: a phone address, this PC's paths)
+/.vscode/

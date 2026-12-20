@@ -22,7 +22,8 @@ _Last updated: 2026-12-20_
 - **Phase 2 — the phones through CODA**: steps 1–2 done (2026-12-20): the hello world installs, runs and stops at a
   breakpoint on the 808 through `tools/coda/coda.py`; CODA's instruction and range steps work (`coda.md`). Step 3
   done: coda-gdbserver debugs the hello world on the 808 from gdb (break, bt, locals, next, step, finish, to the end;
-  `gdbserver.md`). Next: step 4, deploy and Visual Studio.
+  `gdbserver.md`). Step 4: the install before the session and the IDE configurations (`tools/ide/ide_setup.py`,
+  `ide.md`) done, gdb/MI verified on the 808; Visual Studio's and VS Code's F5 still to try.
 
 ## Open questions for Marek
 
