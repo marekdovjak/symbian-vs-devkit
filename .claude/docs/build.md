@@ -76,4 +76,4 @@ private copy of that folder.
 
 ## Not yet verified
 
-- The `.sisx` installed and run on a phone or in EKA2L1 (step 3).
+- The `.sisx` installed and run on a phone (it runs in EKA2L1: `eka2l1.md`).

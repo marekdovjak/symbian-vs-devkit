@@ -10,6 +10,9 @@ request names an area, read that doc first. A new doc gets its line in the same 
   CMake module (`symbian_add_exe`), the presets, the header fix, elf2e32, makesis, signsis, the developer key, the
   hello template, the expected warnings; aliases: build, CMake, presets, toolchain, GCC 14.2, elf2e32, makesis,
   signsis, SIS, signing, zostavenie, hello
+- `eka2l1.md` — EKA2L1 on Windows 11: the emulator's folder, installing a phone's firmware, its command line, running
+  a package with `tools/eka2l1/eka2l1_run.py`, the traps (drive E:, `--device`, the log filter); aliases: EKA2L1,
+  emulator, emulátor, firmware, firmvér, E7, 808, devices, run
 - `backup.md` — the backup of the online sources (repositories as git bundles, toolchains, releases) with
   `tools/backup/backup_sources.py`, its groups, manifest and restore; aliases: backup, záloha, zálohovanie, bundles,
   OneDrive
