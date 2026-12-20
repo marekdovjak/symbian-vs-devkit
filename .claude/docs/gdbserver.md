@@ -36,7 +36,8 @@ rest). CODA's side: `coda.md`; the plan: `.claude/plans/roadmap-plan.md`.
   for them before `W` (on the 808 all five lines of the hello world, `svd_hello: exit 0` the last, came this way).
 - **The end of the connection**: `rsp.Connection.close` stops sending, then reads until gdb closes its side (2 s at
   most). Closed at once, Windows resets the connection when gdb's ack is still unread, and gdb loses the `W` packet:
-  seen once on the 808 as gdb's `warning: Exception condition detected on fd` instead of `exited normally`.
+  seen once on the 808 as gdb's `warning: Exception condition detected on fd` instead of `exited normally`; with
+  the linger the 808 session ends with all RDebug lines and `exited normally` (2026-12-20).
 
 ## Verified on the 808
 
