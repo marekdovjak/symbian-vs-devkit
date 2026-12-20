@@ -19,11 +19,12 @@ firmware.
 
 ## How it works
 
-- **Run**: `python -I tools/backup/backup_sources.py DEST [--group core,extra,tcf]`; `--list` shows the entries.
+- **Run**: `python -I tools/backup/backup_sources.py DEST [--group core,extra,tcf,debugger]`; `--list` shows the entries.
   The destination gets `Sources/` (repositories, the Qt Creator archive, a doc page), `Toolchains/` (GCCE4Symbian,
-  symbian-platform's releases, an EKA2L1 Windows build) and `manifest.json` (per entry: the address, size, SHA-256,
+  symbian-platform's releases, an EKA2L1 Windows build, the Arm GNU Toolchain) and `manifest.json` (per entry: the address, size, SHA-256,
   for a repository its newest commit and date, when it was saved).
-- **Groups**: `core` (small, irreplaceable: about 300 MB), `extra` (bigger: about 1 GB), `tcf` (Eclipse's TCF agent).
+- **Groups**: `core` (small, irreplaceable: about 300 MB), `extra` (bigger: about 800 MB), `tcf` (Eclipse's TCF agent,
+  8 MB), `debugger` (the Arm GNU Toolchain 15.2 for Windows, for its gdb: 296 MB).
 - **Repositories** are mirrored (`git clone --mirror`, bare: nothing checked out, no hooks run) into `--work`
   (default `build/backup-mirrors`, ignored by git) and written as one `git bundle` each with every branch and tag,
   verified with `git bundle verify`. A later run only fetches what is new and writes the bundle again.

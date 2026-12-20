@@ -50,3 +50,31 @@ not the debugger (the plan's steps 4–6), not the build (`build.md`).
   - `EKA2L1.log` is written anew at every start.
 - A program without a registration resource (the hello world) has no icon in the emulator's menu; it is started by
   its path.
+
+## The GDB stub (phase 1 step 4)
+
+**Verified** 2026-12-20 with the hello world on the E7 profile, EKA2L1 `cb22188`.
+
+- **On**: `config.yml` `enable-gdb-stub: true` (port `gdb-port`, 24689). The program started with `--run` then waits,
+  stopped before its first instruction, until gdb connects; with the stub on, `eka2l1_run.py` would wait for gdb too,
+  so the stub is off unless a debug session needs it. `detach` is not supported: a session ends with `kill`.
+- **The gdb**: the Arm GNU Toolchain 15.2's `arm-none-eabi-gdb` (gdb 16.3, XML support, no Python), unpacked into
+  `C:\Symbian\arm-gnu-toolchain-15.2` (its ZIP has no top folder). Not usable: GCCE4Symbian's
+  `arm-none-symbianelf-gdb` 10.2 (no XML: "Truncated register 16 in remote 'g' packet", no library list) and the
+  toolchain's `arm-none-eabi-gdb-py` (needs Python 3.8's `python38.dll`). VisualGDB's `arm-none-eabi-gdb` 9.2 works
+  as far as breakpoints but hits an internal error when stepping.
+- **What the stub does** (`src/emu/gdbstub/src/gdbstub.cpp`): `g`/`G`/`p`/`P` registers, `m`/`M` memory, `Z0`-`Z4`
+  breakpoints and watchpoints, `c`, `s`, `H`, threads (`qXfer:threads:read`), the target description and
+  `qXfer:libraries:read` (each loaded module with its code and data address). It leaves the program's own EXE out of
+  the library list and does not answer `qOffsets`, so gdb does not know where the EXE runs.
+- **Where the EXE runs**: the emulator logs it, `svd_hello.exe (UID3=0xE7DE0001) runtime code: 0x81ea4000`, when
+  `log-filter` has `Kernel:Info` (the default `Kernel:Warn` hides it); the same address on every run. The symbols:
+  `add-symbol-file svd_hello.elf 0x81ea4000 -s .bss 0x400000` (the ELF's text is linked at 0x8000, its data at
+  0x400000, where the emulator runs it too).
+- **Works**: `target remote localhost:24689` (with `set remotetimeout 200`), breakpoints on functions, the call stack
+  with source lines and arguments (`Check (aCount=10)` <- `RunL` <- `E32Main` <- `CallThrdProcEntry` <- `RunThread`),
+  locals, `continue` to the next breakpoint, `kill`.
+- **Does not work: single step.** At gdb's first `s` packet the stub closes the connection ("Exception condition
+  detected on fd") and the program runs to its end, so `next`, `step` and `stepi` fail. Not reported in EKA2L1's
+  issues (searched 2026-12-20); `step()` in the stub has a TODO. `arm-none-eabi-gdb` cannot step by itself with
+  breakpoints instead: it has no OS ABI with software single-step (only none and PikeOS).

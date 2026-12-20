@@ -14,8 +14,10 @@ _Last updated: 2026-12-20_
   "Open Folder" builds it too (Marek, 2026-12-20). Still to check: the `.sisx` on a phone (it runs in EKA2L1).
 - **Phase 1 step 3 — EKA2L1 natively**: ✅ Done (2026-12-20). The current Windows build with the E7's and the 808's
   firmware runs the hello world from one command (`tools/eka2l1/eka2l1_run.py`); `eka2l1.md`.
-- **Backup**: the online sources are backed up (`backup.md`; first run 21 entries, 1.13 GB).
-- **Phase 1 steps 4–7**: not started.
+- **Backup**: the online sources are backed up (`backup.md`; 22 entries with the Arm GNU Toolchain).
+- **Phase 1 step 4 — gdb attached**: partly. Breakpoints, the call stack and locals work in gdb 16 against EKA2L1's stub;
+  single step does not (the stub drops the connection): `eka2l1.md` "The GDB stub". The way around it: to decide.
+- **Phase 1 steps 5–7**: not started.
 
 ## Open questions for Marek
 

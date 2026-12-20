@@ -5,10 +5,11 @@ Git repositories become one `git bundle` each (the whole history; restore with `
 (release archives, a toolchain, a doc page) are downloaded as they are. Each entry's address, size, SHA-256 and, for
 a repository, its newest commit go into `manifest.json` in the destination, updated on every run.
 
-    python -I tools/backup/backup_sources.py DEST [--group core,extra,tcf] [--work DIR] [--refresh] [--list]
+    python -I tools/backup/backup_sources.py DEST [--group core,extra,tcf,debugger] [--work DIR] [--refresh] [--list]
 
 DEST       the backup folder (for example the Symbian dev tools folder); `Sources/` and `Toolchains/` are made in it
---group    which groups (default: all): core (small, irreplaceable), extra (bigger), tcf (Eclipse's TCF agent)
+--group    which groups (default: all): core (small, irreplaceable), extra (bigger), tcf (Eclipse's TCF agent),
+           debugger (the Arm GNU Toolchain, for its gdb)
 --work     where the repositories' mirrors are kept between runs (default: build/backup-mirrors); a later run only
            fetches what is new
 --refresh  download files again even when they are already in DEST
@@ -50,6 +51,9 @@ ENTRIES = [
     ("core", "file", "Toolchains/symbian-platform/symbian-source-0.3.0.tar.gz", SP + "symbian-source-0.3.0.tar.gz"),
     ("core", "file", "Toolchains/eka2l1/EKA2L1-Windows-x86_64-continous.zip",
      GITHUB + "EKA2L1/EKA2L1/releases/download/continous/EKA2L1-Windows-x86_64.zip"),
+    ("debugger", "file", "Toolchains/arm-gnu-toolchain/arm-gnu-toolchain-15.2.rel1-mingw-w64-x86_64-arm-none-eabi.zip",
+     "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/"
+     "arm-gnu-toolchain-15.2.rel1-mingw-w64-x86_64-arm-none-eabi.zip"),
     ("extra", "git", "Sources/oss.FCL.sftools.dev.ide.carbidecpp.bundle", SYMBIAN + "oss.FCL.sftools.dev.ide.carbidecpp.git"),
     ("extra", "git", "Sources/oss.FCL.sftools.dev.ide.carbidecppplugins.bundle",
      SYMBIAN + "oss.FCL.sftools.dev.ide.carbidecppplugins.git"),
@@ -125,7 +129,7 @@ def backup_file(url, target, refresh):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("dest", nargs="?")
-    parser.add_argument("--group", default="core,extra,tcf")
+    parser.add_argument("--group", default="core,extra,tcf,debugger")
     parser.add_argument("--work", default=os.path.join("build", "backup-mirrors"))
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--list", action="store_true")
