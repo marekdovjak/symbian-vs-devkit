@@ -10,7 +10,7 @@ Visual Studio / VS Code ──MIEngine──> arm-none-eabi-gdb ──GDB remote
                                                                        └──> coda-gdbserver ──TCF──> CODA on the phone
 ```
 
-**Status: planning.** Phase 1 (EKA2L1 + gdb + Visual Studio) comes first: `.claude/plans/roadmap-plan.md`.
+**Status: phase 1.** A hello world builds natively on Windows 11 (GCC 14.2, CMake presets, a self-signed `.sisx`); next: EKA2L1 + gdb + Visual Studio. Plan: `.claude/plans/roadmap-plan.md`; the build: `.claude/docs/build.md`.
 What is known and why this route: `.claude/docs/background.md`.
 
 Nokia's SDKs, phone firmware and signing keys are never part of this repository: each developer brings their own.

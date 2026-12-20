@@ -48,7 +48,8 @@ debug agents and the IDE. Not Symbian itself on new hardware (set aside by Marek
 - **GCCE4Symbian** (SourceForge `gcce4symbian`): GCC 14.2 and 15.2 for `arm-none-symbianelf`, built for Win32, with
   binutils 2.29.1 (binutils dropped Symbian after 2.35). Runs natively. Needs the Belle SDK's headers and libraries and
   its tools (`elf2e32`, `makesis`, `signsis`); `su27-flanker-reborn` proved it in the Windows 7 VM (C++20; two SDK
-  headers need fixes: its `fix-gcce4symbian-headers.ps1`). Natively on Windows 11 not proven yet.
+  headers need fixes: its `fix-gcce4symbian-headers.ps1`). **Verified** natively on Windows 11 on 2026-12-20 with the
+  Qt SDK's Belle target: `build.md`.
 - **symbian-platform** (github.com/hpnkv/symbian-platform, Apache-2.0, v0.3.0 of 2026-10-08): Clang/LLD, C++20,
   CMake, its own headers, import libraries, E32 conversion, SIS packaging and signing, and an EKA2L1 build. Hosts only
   Linux and macOS (releases have no Windows asset): on Windows 11 through WSL. Proven by `su27-flanker-reborn`.

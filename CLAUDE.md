@@ -4,12 +4,14 @@ Build and debug Symbian Anna/Belle applications natively on Windows 11 from Visu
 the Windows 7 VM. Every debug target is reached through the GDB remote protocol: EKA2L1's own GDB stub first, later a
 bridge of our own from GDB to CODA (TCF) on the phones. Public under MIT (later on GitHub).
 
-**Status: planning.** Next: phase 1, EKA2L1 + gdb + Visual Studio (`.claude/plans/roadmap-plan.md`).
+**Status: phase 1. The native build works (`.claude/docs/build.md`).** Next: EKA2L1 natively, then gdb and Visual Studio (`.claude/plans/roadmap-plan.md`).
 
 ## Where the knowledge lives
 
 - `.claude/docs/background.md`: the research behind this project: GDB vs TCF, which sources exist (Qt Creator 2.4.1,
   Carbide.c++, App TRK, EDC, the emulator's kernel), the toolchains, EKA2L1's GDB stub, signing.
+- `.claude/docs/build.md`: the native build (toolchain, CMake, presets, packaging, signing). `.claude/docs/backup.md`:
+  the backup of the online sources.
 - `.claude/plans/roadmap-plan.md`: the phases and the steps still to do, with their status.
 - **The sibling project** `../su27-flanker-reborn` already proved much of this (its `.claude/docs/architecture.md`
   "Building for Symbian", `.claude/docs/setup.md` "Symbian" and "The phones", `tools/symbian/coda/coda.py`, a TCF

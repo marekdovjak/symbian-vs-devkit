@@ -1,0 +1,42 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "belle-gcc14",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "${sourceDir}/cmake/symbian-gcce.cmake",
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "hostOS": [ "Windows" ],
+          "intelliSenseMode": "linux-gcc-arm"
+        }
+      }
+    },
+    {
+      "name": "belle-gcc14-debug",
+      "displayName": "Belle, GCC 14.2, Debug",
+      "inherits": "belle-gcc14",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS_DEBUG": "-g -O0",
+        "CMAKE_CXX_FLAGS_DEBUG": "-g -O0"
+      }
+    },
+    {
+      "name": "belle-gcc14-release",
+      "displayName": "Belle, GCC 14.2, Release",
+      "inherits": "belle-gcc14",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS_RELEASE": "-O2 -DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELEASE": "-O2 -DNDEBUG"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "belle-gcc14-debug", "configurePreset": "belle-gcc14-debug" },
+    { "name": "belle-gcc14-release", "configurePreset": "belle-gcc14-release" }
+  ]
+}
